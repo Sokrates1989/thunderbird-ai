@@ -48,6 +48,7 @@ const GlobalDashboardManager = class {
         this.sortOrder = GlobalMailViewService.DEFAULT_SORT_ORDER;
         this.viewMode = GlobalMailViewService.DEFAULT_VIEW_MODE;
         this.messageLimit = GlobalMailViewService.DEFAULT_LIMIT;
+        this.combinedMessageLimit = GlobalMailViewService.DEFAULT_COMBINED_LIMIT;
         this.dateFrom = '';
         this.dateTo = '';
         this.includeRead = false;
@@ -302,10 +303,14 @@ const GlobalDashboardManager = class {
         this.elements.viewMode.value = this.viewMode;
         this.elements.sortOrder.value = this.sortOrder;
         const combined = GlobalMailViewService.combinesAccounts(this.viewMode, this.sortOrder);
-        this.elements.messageLimit.value = String(
-            combined ? GlobalMailViewService.COMBINED_LIMIT : this.messageLimit
-        );
-        this.elements.messageLimit.disabled = this.busy || combined;
+        const limitInput = this.elements.messageLimit;
+        limitInput.value = String(combined ? this.combinedMessageLimit : this.messageLimit);
+        if (combined) {
+            limitInput.removeAttribute('max');
+        } else {
+            limitInput.max = String(GlobalMailViewService.MAX_LIMIT);
+        }
+        limitInput.disabled = this.busy;
         this.elements.messageLimitLabel.textContent = I18n.t(
             combined ? 'dashboardMessageLimitCombined' : 'dashboardMessageLimit'
         );
@@ -406,7 +411,12 @@ const GlobalDashboardManager = class {
         this.viewMode = GlobalMailViewService.normalizeViewMode(this.elements.viewMode.value);
         this.sortOrder = GlobalMailViewService.normalizeSortOrder(this.elements.sortOrder.value);
         if (changedElement === this.elements.messageLimit) {
-            this.messageLimit = GlobalMailViewService.normalizeLimit(this.elements.messageLimit.value);
+            const value = this.elements.messageLimit.value;
+            if (GlobalMailViewService.combinesAccounts(this.viewMode, this.sortOrder)) {
+                this.combinedMessageLimit = GlobalMailViewService.normalizeCombinedLimit(value);
+            } else {
+                this.messageLimit = GlobalMailViewService.normalizeLimit(value);
+            }
         }
         this.dateFrom = fromDate;
         this.dateTo = toDate;
@@ -541,6 +551,7 @@ const GlobalDashboardManager = class {
             viewMode: this.viewMode,
             sortOrder: this.sortOrder,
             limit: this.messageLimit,
+            combinedLimit: this.combinedMessageLimit,
             selectedSenders: this.selectedSenderKeys,
             fromDate: this.dateFrom,
             toDate: this.dateTo,
@@ -1011,8 +1022,7 @@ const GlobalDashboardManager = class {
         this.elements.previewLines.disabled = busy || !this.previewEnabled;
         this.elements.viewMode.disabled = busy;
         this.elements.sortOrder.disabled = busy;
-        this.elements.messageLimit.disabled = busy
-            || GlobalMailViewService.combinesAccounts(this.viewMode, this.sortOrder);
+        this.elements.messageLimit.disabled = busy;
         this.elements.dateFrom.disabled = busy;
         this.elements.dateTo.disabled = busy;
         this.elements.includeRead.disabled = busy;

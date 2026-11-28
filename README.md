@@ -59,6 +59,12 @@ Each preview links to the original-resolution image.
   </tr>
 </table>
 
+## Release 3.11.0 scope
+
+Set **Maximum messages overall** in the Inbox dashboard to show more or fewer
+messages across accounts. The dashboard saves the limit automatically in the
+Thunderbird profile. It defaults to 50 and also applies to cross-account AI sorts.
+
 ## Release 3.10.0 scope
 
 Release 3.10.0 keeps the dashboard's selected-message actions reachable while
@@ -165,7 +171,8 @@ the complete unread source snapshot, such as `Shown: 4 of 15`.
   token-based cost estimate with a disclosed price snapshot.
 - Global Inbox dashboard with complete header pagination, unread-only defaults,
   an optional session-bound read-message scope, account or
-  combined latest-50 views, session-only sender/date/score filters, a prominent
+  combined views with independently saved message limits, session-only
+  sender/date/score filters, a prominent
   active-filter counter and reset action, durable sorting/layout preferences,
   bulk actions, and configurable local content previews.
 - Single-message and bulk scoring through the same guarded workflow, including

@@ -2,7 +2,7 @@
 
 const CONFIG = {
     ADDON_NAME: 'AI Mail Assistant for Thunderbird',
-    ADDON_VERSION: '3.10.0',
+    ADDON_VERSION: '3.11.0',
     ADDON_ID: 'thunderbird-ai@felicitas-wisdom.com',
 
     AI: {
@@ -273,6 +273,7 @@ const CONFIG = {
         DASHBOARD_SORT_ORDER: 'dashboardSortOrder',
         DASHBOARD_VIEW_MODE: 'dashboardViewMode',
         DASHBOARD_MESSAGE_LIMIT: 'dashboardMessageLimit',
+        DASHBOARD_COMBINED_MESSAGE_LIMIT: 'dashboardCombinedMessageLimit',
         DASHBOARD_DATE_FROM: 'dashboardDateFrom',
         DASHBOARD_DATE_TO: 'dashboardDateTo',
         DASHBOARD_INCLUDE_READ: 'dashboardIncludeRead',

@@ -2,7 +2,7 @@
 const GlobalMailViewService = {
     DEFAULT_LIMIT: 10,
     MAX_LIMIT: 50,
-    COMBINED_LIMIT: 50,
+    DEFAULT_COMBINED_LIMIT: 50,
     DEFAULT_SORT_ORDER: 'date-desc',
     DEFAULT_VIEW_MODE: 'account',
     VIEW_MODES: new Set(['account', 'combined']),
@@ -41,6 +41,12 @@ const GlobalMailViewService = {
         return Number.isFinite(limit)
             ? Math.min(this.MAX_LIMIT, Math.max(1, limit))
             : this.DEFAULT_LIMIT;
+    },
+
+    /** Accept positive whole-message totals from the input or local preferences. */
+    normalizeCombinedLimit(value) {
+        const limit = typeof value === 'number' || typeof value === 'string' ? Number(value) : 0;
+        return Number.isSafeInteger(limit) && limit > 0 ? limit : this.DEFAULT_COMBINED_LIMIT;
     },
 
     /** Resolve unknown persisted sort values to the newest-first default. */
@@ -110,6 +116,7 @@ const GlobalMailViewService = {
     /** Apply every global view rule before any message body preview is requested. */
     apply(accounts, options = {}) {
         const limit = this.normalizeLimit(options.limit);
+        const combinedLimit = this.normalizeCombinedLimit(options.combinedLimit);
         const sortOrder = this.normalizeSortOrder(options.sortOrder);
         const baseSortOrder = this.baseSortOrder(sortOrder);
         const viewMode = this.normalizeViewMode(options.viewMode);
@@ -149,10 +156,10 @@ const GlobalMailViewService = {
             return [];
         }
         if (viewMode === 'combined') {
-            return [this.combineNewest(prepared, baseSortOrder, collator)];
+            return [this.combineNewest(prepared, baseSortOrder, collator, combinedLimit)];
         }
         if (this.isGlobalScoreSort(sortOrder)) {
-            return [this.combineByScore(prepared, baseSortOrder, collator)];
+            return [this.combineByScore(prepared, baseSortOrder, collator, combinedLimit)];
         }
         return prepared.map(account => ({
             ...account,
@@ -163,11 +170,11 @@ const GlobalMailViewService = {
     },
 
     /** Select the newest global candidate set before applying its display sorting. */
-    combineNewest(accounts, sortOrder, collator) {
+    combineNewest(accounts, sortOrder, collator, limit) {
         const allMatches = this.flattenAccounts(accounts);
         const newest = allMatches
             .sort((left, right) => this.compare(left, right, 'date-desc', collator))
-            .slice(0, this.COMBINED_LIMIT);
+            .slice(0, limit);
         return this.combinedAccount(
             accounts,
             newest.sort((left, right) => this.compare(left, right, sortOrder, collator)),
@@ -176,11 +183,11 @@ const GlobalMailViewService = {
     },
 
     /** Rank the complete filtered snapshot globally by one of the explicit AI score orders. */
-    combineByScore(accounts, sortOrder, collator) {
+    combineByScore(accounts, sortOrder, collator, limit) {
         const allMatches = this.flattenAccounts(accounts);
         const messages = allMatches
             .sort((left, right) => this.compare(left, right, sortOrder, collator))
-            .slice(0, this.COMBINED_LIMIT);
+            .slice(0, limit);
         return this.combinedAccount(accounts, messages, allMatches.length);
     },
 

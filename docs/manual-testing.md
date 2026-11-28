@@ -11,8 +11,11 @@ Thunderbird behavior that mocks cannot prove.
 1. Open the global dashboard and confirm loading ends with supported accounts,
    newest unread mail first, and a grouped View panel whose open/closed state is
    retained.
-2. Switch between per-account and combined latest-50 views. Confirm the global
-   candidate limit, originating account labels, and persistent selection.
+2. Switch to **Combine accounts** and confirm the default total limit of 50 and
+   the originating account labels. With at least 75 matching messages, set
+   **Maximum messages overall** to 75 and confirm 75 messages appear. Restart
+   Thunderbird and confirm the value persists. Switch to the per-account layout
+   and confirm the separate limit and selected layout persist on reopening.
 3. Test all date, participant, sender, count, score, and analysed-state filters
    and sorts, including global cross-account score sorting.
 4. Confirm sender search preserves selections outside the current search result,
@@ -201,7 +204,7 @@ Thunderbird behavior that mocks cannot prove.
     soon as either complete bar is visible or the selection becomes empty; its
     buttons must remain visible but disabled while an action is running.
 
-The single-message popup must show version 3.10.0. The dashboard uses unread
+The single-message popup must show version 3.11.0. The dashboard uses unread
 status as its default candidate filter; **Include read messages** broadens that
 scope only for the current Thunderbird session. Analysis performed outside the
 dashboard does not automatically create a dashboard score record.

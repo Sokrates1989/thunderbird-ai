@@ -12,7 +12,8 @@ const DashboardViewPreferences = {
                 keys.DASHBOARD_CONTEXT_MENU_STYLE,
                 keys.DASHBOARD_SORT_ORDER,
                 keys.DASHBOARD_VIEW_MODE,
-                keys.DASHBOARD_MESSAGE_LIMIT
+                keys.DASHBOARD_MESSAGE_LIMIT,
+                keys.DASHBOARD_COMBINED_MESSAGE_LIMIT
             ]),
             browser.storage.session.get([
                 ...filterKeys,
@@ -31,6 +32,9 @@ const DashboardViewPreferences = {
             sortOrder: GlobalMailViewService.normalizeSortOrder(stored[keys.DASHBOARD_SORT_ORDER]),
             viewMode: GlobalMailViewService.normalizeViewMode(stored[keys.DASHBOARD_VIEW_MODE]),
             messageLimit: GlobalMailViewService.normalizeLimit(stored[keys.DASHBOARD_MESSAGE_LIMIT]),
+            combinedMessageLimit: GlobalMailViewService.normalizeCombinedLimit(
+                stored[keys.DASHBOARD_COMBINED_MESSAGE_LIMIT]
+            ),
             dateFrom: GlobalMailViewService.normalizeDate(sessionStored[keys.DASHBOARD_DATE_FROM]),
             dateTo: GlobalMailViewService.normalizeDate(sessionStored[keys.DASHBOARD_DATE_TO]),
             includeRead: sessionStored[keys.DASHBOARD_INCLUDE_READ] === true,
@@ -64,7 +68,8 @@ const DashboardViewPreferences = {
                 [keys.DASHBOARD_CONTEXT_MENU_STYLE]: state.contextMenuStyle,
                 [keys.DASHBOARD_SORT_ORDER]: state.sortOrder,
                 [keys.DASHBOARD_VIEW_MODE]: state.viewMode,
-                [keys.DASHBOARD_MESSAGE_LIMIT]: state.messageLimit
+                [keys.DASHBOARD_MESSAGE_LIMIT]: state.messageLimit,
+                [keys.DASHBOARD_COMBINED_MESSAGE_LIMIT]: state.combinedMessageLimit
             }),
             browser.storage.session.set({
                 [keys.DASHBOARD_DATE_FROM]: state.dateFrom,

@@ -30,8 +30,10 @@ Skripte eindeutige Dateinamen und globale Bindungen statt ES-Modulimporten.
   Löschungen laufen über den persistenten Hintergrund und werden gegen neue
   Snapshots des gewählten Bestands bestätigt.
 - `GlobalMailViewService.js` wendet Absender-, Datums- und AI-Filter,
-  Kontogrenzen, Neueste-50-Auswahl und globale Score-Sortierung vor Vorschauen an.
-- `DashboardViewPreferences.js` speichert Ansicht und Kontextmenü-Stil getrennt
+  Limits pro Konto, das einstellbare Limit für die neuesten Nachrichten in der
+  kombinierten Ansicht und die globale Score-Sortierung vor Vorschauen an.
+- `DashboardViewPreferences.js` speichert beide Nachrichtenlimits unabhängig
+  voneinander im lokalen Erweiterungsspeicher. Es speichert Ansicht und Kontextmenü-Stil getrennt
   von sitzungsgebundenen Filtern, einschließlich der Option für gelesene
   Nachrichten, und der Sitzungs-Auswahl. `LaunchModeService.js` trennt
   Overlay-/Tab-Vorgaben und räumt temporäre Popups nach jedem Klick auf.

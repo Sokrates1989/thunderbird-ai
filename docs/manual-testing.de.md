@@ -11,8 +11,11 @@ Prüfebene; diese Liste deckt Thunderbird-Verhalten ab, das Mocks nicht belegen.
 1. Das globale Dashboard öffnen und prüfen, dass der Ladezustand mit den
    unterstützten Konten, neuesten ungelesenen Nachrichten zuerst und einem
    gruppierten Ansichtsbereich endet, dessen Zustand erhalten bleibt.
-2. Zwischen Kontoansicht und kombinierter Neueste-50-Ansicht wechseln. Globale
-   Kandidatengrenze, Herkunftskonten und Auswahl müssen korrekt bleiben.
+2. Auf **Konten kombinieren** wechseln und das Standardlimit von 50 sowie die
+   Herkunftskonten prüfen. Bei mindestens 75 passenden Nachrichten **Maximale
+   Nachrichten insgesamt** auf 75 setzen und die Anzahl prüfen. Thunderbird neu
+   starten und prüfen, dass der Wert erhalten bleibt. Zur Kontoansicht wechseln
+   und beim erneuten Öffnen das separate Limit und die gewählte Ansicht prüfen.
 3. Alle Datums-, Beteiligten-, Absender-, Mengen-, Score- und Analysestatus-
    Filter sowie Sortierungen einschließlich kontenübergreifender Scores testen.
 4. Die Absendersuche muss nicht sichtbare Auswahlen behalten; **Alle** darf nur
@@ -221,7 +224,7 @@ Prüfebene; diese Liste deckt Thunderbird-Verhalten ab, das Mocks nicht belegen.
     verschwinden, sobald eine vollständige Leiste sichtbar oder die Auswahl leer
     ist; während einer laufenden Aktion bleibt er sichtbar, aber deaktiviert.
 
-Das Einzelmail-Popup muss Version 3.10.0 anzeigen. Das Dashboard verwendet den
+Das Einzelmail-Popup muss Version 3.11.0 anzeigen. Das Dashboard verwendet den
 Ungelesen-Status als Standard-Kandidatenfilter; **Gelesene Nachrichten
 einbeziehen** erweitert den Bestand nur für die aktuelle Thunderbird-Sitzung.
 Analysen außerhalb des Dashboards erzeugen nicht automatisch einen

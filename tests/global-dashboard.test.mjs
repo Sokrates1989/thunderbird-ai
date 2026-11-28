@@ -653,7 +653,7 @@ test('newest-first default sorts later pages before applying the display limit',
     assert.equal(result[0].matchingCount, 3);
 });
 
-test('combined view retains exactly the newest fifty matching messages across every account', () => {
+test('combined view can show more than fifty of the newest matching messages across accounts', () => {
     const service = loadViewService();
     const oldAccount = {
         accountId: 'old',
@@ -675,13 +675,14 @@ test('combined view retains exactly the newest fifty matching messages across ev
     const [combined] = service.apply([oldAccount, busyAccount], {
         viewMode: 'combined',
         sortOrder: 'date-desc',
-        limit: 3
+        limit: 3,
+        combinedLimit: 53
     });
 
     assert.equal(combined.accountName, 'All accounts');
     assert.equal(combined.combined, true);
-    assert.equal(combined.messages.length, 50);
-    assert.ok(combined.messages.every(item => item.id >= 105));
+    assert.equal(combined.messages.length, 53);
+    assert.ok(combined.messages.every(item => item.id >= 102));
     assert.equal(combined.messages[0].id, 154);
     assert.equal(combined.messages[0].dashboardAccountName, 'Busy account');
     assert.equal(combined.matchingCount, 59);
@@ -771,7 +772,7 @@ test('AI scores support importance, spam, and risk sorting plus analyzed-state f
     assert.deepEqual(Array.from(lowRisk[0].messages, item => item.id), [2]);
 });
 
-test('explicit global AI sorts flatten scored messages across account boundaries', () => {
+test('explicit global AI sorts apply the total limit after ranking all accounts', () => {
     const service = loadViewService();
     const accounts = [
         {
@@ -794,15 +795,75 @@ test('explicit global AI sorts flatten scored messages across account boundaries
     const [combined] = service.apply(accounts, {
         viewMode: 'account',
         sortOrder: 'importance-global-desc',
-        limit: 1
+        limit: 1,
+        combinedLimit: 2
     });
 
     assert.equal(combined.combined, true);
-    assert.deepEqual(Array.from(combined.messages, item => item.id), [2, 3, 1]);
+    assert.deepEqual(Array.from(combined.messages, item => item.id), [2, 3]);
     assert.deepEqual(
         Array.from(combined.messages, item => item.dashboardAccountName),
-        ['Personal', 'Work', 'Personal']
+        ['Personal', 'Work']
     );
+});
+
+test('the combined limit accepts positive whole numbers and defaults to fifty for invalid values', () => {
+    const service = loadViewService();
+    assert.equal(service.normalizeCombinedLimit('125'), 125);
+    assert.equal(service.normalizeCombinedLimit(1), 1);
+    for (const value of [undefined, '', 0, -1, 2.5, 'invalid', true, Infinity]) {
+        assert.equal(service.normalizeCombinedLimit(value), 50);
+    }
+});
+
+test('editing the combined dashboard limit updates the list and survives reopening', async () => {
+    const { context, storage } = loadViewPreferences({
+        local: { dashboardViewMode: 'combined', dashboardMessageLimit: 17 }
+    });
+    const DashboardManager = loadDashboardManager({}, undefined, {
+        DashboardViewPreferences: context.DashboardViewPreferences,
+        GlobalMailViewService: context.GlobalMailViewService,
+        I18n: { getLanguage: () => 'en', t: key => key }
+    });
+    context.I18n = { t: key => key };
+    const manager = Object.create(DashboardManager.prototype);
+    manager.elements = Object.fromEntries([
+        'displayOptions', 'showPreview', 'previewLines', 'viewMode', 'sortOrder', 'messageLimit',
+        'messageLimitLabel', 'limitHint', 'dateFrom', 'dateTo', 'includeRead', 'aiStatusFilter',
+        'importanceMinimum', 'spamMinimum', 'riskMinimum'
+    ].map(name => [name, {}]));
+    const { messageLimit, viewMode } = manager.elements;
+    messageLimit.max = '50';
+    messageLimit.removeAttribute = name => { delete messageLimit[name]; };
+    manager.sourceAccounts = [{ messages: Array.from({ length: 80 }, (_, i) => message(i + 1, 1)) }];
+    manager.summaryComponent = { updateFilterStatus() {} };
+    manager.previewController = { expandedMessages: () => [] };
+    manager.clearDateValidity = () => {};
+    manager.setBusy = busy => { manager.busy = busy; };
+    manager.showLoadedStatus = () => {};
+    let shown = 0;
+    manager.render = accounts => { shown = accounts[0].messages.length; };
+
+    await manager.loadPreferences();
+    manager.busy = false;
+    manager.applyPreferenceControls();
+    assert.equal(messageLimit.disabled, false);
+    assert.equal(messageLimit.value, '50');
+    assert.equal(messageLimit.max, undefined);
+
+    messageLimit.value = '75';
+    await manager.handleViewControlChange(messageLimit);
+    assert.equal(shown, 75);
+
+    viewMode.value = 'account';
+    await manager.handleViewControlChange(viewMode);
+    assert.equal(shown, 17);
+    assert.equal(messageLimit.value, '17');
+    assert.equal(messageLimit.max, '50');
+
+    const restarted = await loadViewPreferences({ local: storage }).preferences.load();
+    assert.equal(restarted.combinedMessageLimit, 75);
+    assert.equal(restarted.messageLimit, 17);
 });
 
 test('dashboard layout persists locally while narrowing filters remain session-only', async () => {
