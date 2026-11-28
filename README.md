@@ -59,7 +59,7 @@ Each preview links to the original-resolution image.
   </tr>
 </table>
 
-## Release 4.0.0 scope
+## Release 3.11.1 scope
 
 Custom AI endpoints now require a direct HTTPS URL, including local and
 private-network servers. Existing HTTP settings stay visible for editing. If
@@ -122,7 +122,7 @@ already open keep their independent heights.
 ## Release 3.6.1 scope
 
 Release 3.6.1 added support for custom HTTP endpoints on private networks.
-Release 4.0.0 requires HTTPS for those endpoints.
+Release 3.11.1 requires HTTPS for those endpoints.
 
 ## Release 3.6.0 scope
 

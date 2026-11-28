@@ -2,7 +2,7 @@
 
 const CONFIG = {
     ADDON_NAME: 'AI Mail Assistant for Thunderbird',
-    ADDON_VERSION: '4.0.0',
+    ADDON_VERSION: '3.11.1',
     ADDON_ID: 'thunderbird-ai@felicitas-wisdom.com',
 
     AI: {
