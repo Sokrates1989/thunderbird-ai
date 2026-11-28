@@ -101,7 +101,9 @@ const ApiConfigComponent = class {
                 this.elements.endpointInput,
                 SafeDom.create('div', {
                     className: 'help-text',
-                    text: I18n.t('providerEndpointHelp')
+                    text: I18n.t(globalThis.AIProviderService.supportsPrivateHttp()
+                        ? 'providerEndpointHelpPrivate'
+                        : 'providerEndpointHelp')
                 })
             ], 'provider-endpoint-setting'),
             this.createSettingGroup('providerProtocolLabel', 'providerProtocol', [

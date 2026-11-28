@@ -5,12 +5,17 @@ param(
     [ValidateSet('auto', 'de', 'en')]
     [string]$InstallerLanguage = 'auto',
 
-    [string]$OutputPath = 'thunderbird-ai.xpi'
+    [string]$OutputPath = 'thunderbird-ai.xpi',
+
+    [switch]$PrivateAi
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+if ($PrivateAi -and -not $PSBoundParameters.ContainsKey('OutputPath')) {
+    $OutputPath = 'thunderbird-ai-local-ai.xpi'
+}
 $resolvedOutputPath = if ([System.IO.Path]::IsPathRooted($OutputPath)) {
     [System.IO.Path]::GetFullPath($OutputPath)
 } else {
@@ -186,8 +191,17 @@ $installDefaults = [ordered]@{
     language = $InstallerLanguage
     version = [string]$json.version
 } | ConvertTo-Json
+$stagingPath = (Resolve-Path 'temp_addon').ProviderPath
+if ($PrivateAi) {
+    $json.optional_host_permissions = @($json.optional_host_permissions) + 'http://*/*'
+    [System.IO.File]::WriteAllText(
+        (Join-Path $stagingPath 'manifest.json'),
+        ($json | ConvertTo-Json -Depth 32) + [Environment]::NewLine,
+        [System.Text.UTF8Encoding]::new($false)
+    )
+}
 [System.IO.File]::WriteAllText(
-    (Join-Path (Resolve-Path 'temp_addon') 'install-defaults.json'),
+    (Join-Path $stagingPath 'install-defaults.json'),
     $installDefaults + [Environment]::NewLine,
     [System.Text.UTF8Encoding]::new($false)
 )

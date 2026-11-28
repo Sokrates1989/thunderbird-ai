@@ -3,8 +3,17 @@ import test from 'node:test';
 
 import { createContext, loadScript } from '../test-support/load-script.mjs';
 
-function loadProviderService() {
-    const context = createContext({ browser: { i18n: { getUILanguage: () => 'en-US' } } });
+function loadProviderService(privateHttp = false) {
+    const context = createContext({
+        browser: {
+            i18n: { getUILanguage: () => 'en-US' },
+            runtime: {
+                getManifest: () => ({
+                    optional_host_permissions: privateHttp ? ['https://*/*', 'http://*/*'] : ['https://*/*']
+                })
+            }
+        }
+    });
     loadScript(context, 'thunderbird-ai/config/locale-de.js');
     loadScript(context, 'thunderbird-ai/config/locale-en.js');
     loadScript(context, 'thunderbird-ai/config/constants.js');
@@ -204,6 +213,28 @@ test('custom endpoints reject non-HTTPS URLs before requesting permission', () =
         assert.throws(() => service.endpointPermission(configuration), /must use HTTPS/u);
         assert.equal(service.isConfigured(configuration), false);
     }
+});
+
+test('the private build allows only literal local IPs for custom HTTP AI endpoints', () => {
+    const { service } = loadProviderService(true);
+    assert.equal(service.supportsPrivateHttp(), true);
+    for (const host of ['127.0.0.1', '10.0.0.8', '172.16.1.2', '172.31.255.255', '192.168.1.8',
+        '[::1]', '[fd12::8]', '[::ffff:192.168.1.8]']) {
+        const configuration = service.normalizeConfiguration('custom', {
+            baseUrl: `http://${host}:11434/v1`, defaultModel: 'local-model'
+        });
+        const hostname = new URL(configuration.baseUrl).hostname;
+        assert.equal(service.endpointPermission(configuration), `http://${hostname}/*`);
+        assert.equal(service.resolveEndpoint(configuration), `http://${hostname}:11434/v1/chat/completions`);
+    }
+    for (const host of ['localhost', 'model.local', '192.168.1.8.example', '192.168.1.8@8.8.8.8',
+        '8.8.8.8', '172.15.255.255', '172.32.0.1', '100.64.0.1', '169.254.169.254',
+        '[::]', '[2001:db8::8]', '[::ffff:8.8.8.8]', '[fe80::1]']) {
+        const configuration = service.normalizeConfiguration('custom', { baseUrl: `http://${host}/v1` });
+        assert.throws(() => service.endpointPermission(configuration), /private or loopback IP address/u);
+    }
+    const builtIn = service.normalizeConfiguration('openai');
+    assert.throws(() => service.resolveEndpoint({ ...builtIn, baseUrl: 'http://127.0.0.1/v1' }), /use HTTPS/u);
 });
 
 test('automatic model routing follows each provider task quality role', () => {

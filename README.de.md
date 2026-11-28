@@ -62,6 +62,15 @@ Jede Vorschau öffnet beim Anklicken das Bild in seiner Originalauflösung.
   </tr>
 </table>
 
+## Umfang von Release 3.12.0
+
+Der separat verteilte `-local-ai`-Build kann einen individuellen AI-Server über
+HTTP erreichen, wenn die URL eine private IP- oder Loopback-Adresse enthält.
+Wählen Sie in den Einstellungen **Individueller Endpunkt**, geben Sie URL und
+Modell ein und testen Sie die Verbindung. HTTP überträgt ausgewählte E-Mail-Inhalte
+und einen eingetragenen API-Schlüssel unverschlüsselt. Der Build für Thunderbird
+Add-ons benötigt eine direkte HTTPS-URL.
+
 ## Umfang von Release 3.11.1
 
 Individuelle AI-Endpunkte benötigen jetzt eine direkte HTTPS-URL, auch auf
@@ -219,9 +228,11 @@ DeepSeek V4 aktiviert seinen Denkmodus standardmäßig. Das Add-on setzt ihn
 explizit auf `disabled`, weil die vorhandenen E-Mail-Funktionen nur den finalen
 Text verarbeiten und begrenzte Ausgabelimits verwenden.
 
-Individuelle Endpunkte benötigen eine direkte HTTPS-URL und müssen OpenAI Chat,
-OpenAI Responses oder Anthropic Messages unterstützen. Wählen Sie je nach
-Dienst Bearer, `x-api-key` oder keine Authentifizierung.
+Individuelle Endpunkte müssen OpenAI Chat, OpenAI Responses oder Anthropic
+Messages unterstützen. Wählen Sie je nach Dienst Bearer, `x-api-key` oder keine
+Authentifizierung. Der Build für Thunderbird Add-ons benötigt eine direkte
+HTTPS-URL. Der separat verteilte `-local-ai`-Build erlaubt auch direkte
+HTTP-Verbindungen zu privaten IP- und Loopback-Adressen.
 
 Das bevorzugte Modell wird pro AI-Funktion und Anbieter eingestellt.
 **Automatisch** wählt die schnelle, ausgewogene oder qualitätsorientierte
@@ -386,7 +397,7 @@ nichts.
 
 44. Mindestens eine Dashboard-Nachricht auswählen und so scrollen, dass weder die obere noch die untere Sammelaktionsleiste sichtbar ist. Rechts muss ein schwebender Stapel mit Auswahlanzahl sowie denselben fünf Symbolen, Farben und Aktionen für **Unbewertete Auswahl analysieren**, **Auswahl neu bewerten**, **Ausgewählte als gelesen markieren**, **Ausgewählte archivieren** und **Ausgewählte löschen** erscheinen. Hover und Tastaturfokus müssen den lokalisierten Aktionsnamen zeigen. Sobald eine vollständige Sammelaktionsleiste sichtbar wird oder die Auswahl leer ist, muss der Stapel verschwinden; während einer laufenden Aktion müssen seine Schaltflächen deaktiviert sein.
 
-Im Einzelmail-Popup wird die aktive Add-on-Version unter dem Betreff angezeigt. Nach einem Update muss dort **Version 3.11.1** stehen. Das Dashboard verwendet standardmäßig den Ungelesen-Status als Kandidatenfilter; **Gelesene Nachrichten einbeziehen** erweitert den Posteingangsbestand nur für die aktuelle Thunderbird-Sitzung. Für die im Dashboard ausgewerteten Nachrichten bleiben die AI-Scores lokal gespeichert und erlauben den Filter **Nur nicht analysierte**; Nachrichten, die außerhalb des Dashboards analysiert wurden, erhalten dadurch jedoch keine Dashboard-Markierung.
+Im Einzelmail-Popup wird die aktive Add-on-Version unter dem Betreff angezeigt. Nach einem Update muss dort **Version 3.12.0** stehen. Das Dashboard verwendet standardmäßig den Ungelesen-Status als Kandidatenfilter; **Gelesene Nachrichten einbeziehen** erweitert den Posteingangsbestand nur für die aktuelle Thunderbird-Sitzung. Für die im Dashboard ausgewerteten Nachrichten bleiben die AI-Scores lokal gespeichert und erlauben den Filter **Nur nicht analysierte**; Nachrichten, die außerhalb des Dashboards analysiert wurden, erhalten dadurch jedoch keine Dashboard-Markierung.
 
 Die Einstellungen enthalten eine **Support- und Speicherdiagnose**. Sie zeigt Hintergrundstart, Abhängigkeitsstatus, Laufzeiten und eine inhaltsfreie Prüfung lokaler Einstellungsdaten. API-Schlüssel werden ausschließlich als „vorhanden/nicht vorhanden“ gemeldet. Kann der Hintergrunddienst nicht starten, werden vorhandene Einstellungen lokal und schreibgeschützt dargestellt; Speichern und Zurücksetzen bleiben bis zu einem erfolgreichen Start deaktiviert.
 

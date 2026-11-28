@@ -4,7 +4,7 @@
 Runs the Windows setup and uninstaller against isolated files and registry keys.
 #>
 [CmdletBinding()]
-param()
+param([switch]$PrivateAi)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -106,23 +106,26 @@ function Remove-TestRegistryInView {
     }
 }
 
-function Get-InstallerLanguageFromXpi {
-    <# Read the bounded installer language hand-off from an XPI. #>
+function Get-XpiJsonEntry {
+    <# Read the named JSON entry from an installed XPI to verify its settings. #>
     param(
         [Parameter(Mandatory = $true)]
-        [string]$Path
+        [string]$Path,
+
+        [Parameter(Mandatory = $true)]
+        [string]$EntryName
     )
 
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [System.IO.Compression.ZipFile]::OpenRead($Path)
     try {
-        $entry = $archive.GetEntry('install-defaults.json')
+        $entry = $archive.GetEntry($EntryName)
         if ($null -eq $entry) {
-            throw "XPI '$Path' omits install-defaults.json."
+            throw "XPI '$Path' omits '$EntryName'."
         }
         $reader = [System.IO.StreamReader]::new($entry.Open(), [System.Text.Encoding]::UTF8)
         try {
-            return (($reader.ReadToEnd() | ConvertFrom-Json).language)
+            return ($reader.ReadToEnd() | ConvertFrom-Json)
         }
         finally {
             $reader.Dispose()
@@ -168,7 +171,7 @@ $profileStorageSentinel = Join-Path $profileStorageDirectory 'settings-sentinel'
 [System.IO.File]::WriteAllText($profileStorageSentinel, 'preserve me', [System.Text.Encoding]::UTF8)
 
 try {
-    $installer = & (Join-Path $PSScriptRoot 'build-setup.ps1') -TestMode
+    $installer = & (Join-Path $PSScriptRoot 'build-setup.ps1') -TestMode -PrivateAi:$PrivateAi
     $installer = [System.IO.Path]::GetFullPath(($installer | Select-Object -Last 1))
     Invoke-CheckedProcess -Executable $installer -Arguments @(
         '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=english'
@@ -179,8 +182,13 @@ try {
     if (-not (Test-Path -LiteralPath $installedExtension -PathType Leaf)) {
         throw "Installer omitted '$installedExtension'."
     }
-    if ((Get-InstallerLanguageFromXpi -Path $installedExtension) -ne 'en') {
+    $defaults = Get-XpiJsonEntry -Path $installedExtension -EntryName 'install-defaults.json'
+    if ($defaults.language -ne 'en') {
         throw 'The English setup selection was not handed to the installed extension.'
+    }
+    $installedManifest = Get-XpiJsonEntry -Path $installedExtension -EntryName 'manifest.json'
+    if (($installedManifest.optional_host_permissions -contains 'http://*/*') -ne [bool]$PrivateAi) {
+        throw 'The installed extension has the wrong HTTP capability.'
     }
     if ((Get-FileHash -LiteralPath $installedExtension -Algorithm SHA256).Hash -ne
         (Get-FileHash -LiteralPath $profileExtension -Algorithm SHA256).Hash) {

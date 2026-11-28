@@ -21,7 +21,10 @@ gespeicherte Korrekturbeispiele senden. Unterstützte Ziele sind:
 - Mistral unter `https://api.mistral.ai/` mit Chat Completions;
 - DeepSeek unter `https://api.deepseek.com/` mit Chat Completions; oder
 - ein individueller Endpunkt mit direkter HTTPS-URL und einem vom Nutzer
-  gewählten kompatiblen Protokoll.
+  gewählten kompatiblen Protokoll. Der separat verteilte `-local-ai`-Build
+  erlaubt zusätzlich die Eingabe einer privaten IP- oder Loopback-Adresse über
+  HTTP. Diese Anfragen übertragen dieselben ausgewählten E-Mail-Daten und
+  einen eingetragenen API-Schlüssel unverschlüsselt.
 
 Der Maintainer leitet diese Anfragen nicht über einen eigenen Dienst. Anbieter
 oder Endpunktbetreiber bestimmen serverseitige Verarbeitung, Aufbewahrung,

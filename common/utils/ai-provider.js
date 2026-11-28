@@ -93,9 +93,15 @@ const AIProviderService = {
             }
             return '';
         }
-        if (url.protocol !== 'https:') {
+        const allowPrivateHttp = url.protocol !== 'https:' && configuration.provider === 'custom'
+            && this.supportsPrivateHttp();
+        const privateHttp = allowPrivateHttp && url.protocol === 'http:'
+            && this.isPrivateIpAddress(url.hostname);
+        if (url.protocol !== 'https:' && !privateHttp) {
             if (throwOnInvalid) {
-                throw this.configurationError('providerEndpointInsecure');
+                throw this.configurationError(allowPrivateHttp
+                    ? 'providerEndpointInsecurePrivate'
+                    : 'providerEndpointInsecure');
             }
             return '';
         }
@@ -111,6 +117,39 @@ const AIProviderService = {
             url.pathname = `${path}${suffix}`;
         }
         return url.toString();
+    },
+
+    /** Only a self-distributed build declares the optional HTTP host capability. */
+    supportsPrivateHttp() {
+        const manifest = globalThis.browser?.runtime?.getManifest?.();
+        return manifest?.optional_host_permissions?.includes('http://*/*') === true;
+    },
+
+    /** Check the canonical hostname of a parsed URL for private-use or loopback IPs. */
+    isPrivateIpAddress(hostname) {
+        if (hostname.startsWith('[')) {
+            const address = hostname.slice(1, -1);
+            if (address === '::1' || /^(?:fc|fd)[\da-f]{2}:/u.test(address)) {
+                return true;
+            }
+            const mapped = address.match(/^::ffff:([\da-f]{1,4}):[\da-f]{1,4}$/u);
+            if (!mapped) {
+                return false;
+            }
+            const prefix = Number.parseInt(mapped[1], 16);
+            return this.isPrivateIpv4Prefix(prefix >> 8, prefix & 0xff);
+        }
+        if (!/^\d{1,3}(?:\.\d{1,3}){3}$/u.test(hostname)) {
+            return false;
+        }
+        const [first, second] = hostname.split('.').map(Number);
+        return this.isPrivateIpv4Prefix(first, second);
+    },
+
+    /** Match the leading octets of a validated IPv4 address against local-use ranges. */
+    isPrivateIpv4Prefix(first, second) {
+        return first === 127 || first === 10 || (first === 172 && second >= 16 && second <= 31)
+            || (first === 192 && second === 168);
     },
 
     /** Return the optional host permission pattern needed by a custom endpoint. */

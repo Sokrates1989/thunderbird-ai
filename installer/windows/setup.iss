@@ -1,7 +1,7 @@
 ; Builds a per-user Windows setup around the verified Thunderbird AI XPI.
 
 #ifndef AppVersion
-  #define AppVersion "3.11.1"
+  #define AppVersion "3.12.0"
 #endif
 
 #define AppName "AI Mail Assistant for Thunderbird"
@@ -10,19 +10,24 @@
 #define ExtensionId "thunderbird-ai@felicitas-wisdom.com"
 #define LegacyExtensionId "thunderbird-ai@example.com"
 #define ExtensionFileName "thunderbird-ai-" + AppVersion + ".xpi"
-#define GermanExtensionSource "thunderbird-ai-de.xpi"
-#define EnglishExtensionSource "thunderbird-ai-en.xpi"
+#ifdef PrivateAi
+  #define SetupVariant "-local-ai"
+#else
+  #define SetupVariant ""
+#endif
+#define GermanExtensionSource "thunderbird-ai-de" + SetupVariant + ".xpi"
+#define EnglishExtensionSource "thunderbird-ai-en" + SetupVariant + ".xpi"
 
 #ifdef TestMode
   #define SetupAppId "ThunderbirdAI.Setup.Test"
   #define ProductDataRoot "{localappdata}\ThunderbirdAIInstallerTest"
   #define ExtensionRegistrySubkey "Software\ThunderbirdAIInstallerTest\Thunderbird\Extensions"
-  #define SetupOutputName "Thunderbird-AI-Setup-" + AppVersion + "-test"
+  #define SetupOutputName "Thunderbird-AI-Setup-" + AppVersion + SetupVariant + "-test"
 #else
   #define SetupAppId "ThunderbirdAI.Setup"
   #define ProductDataRoot "{localappdata}\ThunderbirdAI"
   #define ExtensionRegistrySubkey "Software\Mozilla\Thunderbird\Extensions"
-  #define SetupOutputName "Thunderbird-AI-Setup-" + AppVersion + "-win-x64"
+  #define SetupOutputName "Thunderbird-AI-Setup-" + AppVersion + SetupVariant + "-win-x64"
 #endif
 
 [Setup]

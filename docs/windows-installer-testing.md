@@ -3,7 +3,7 @@
 > [Deutsche Version](windows-installer-testing.de.md)
 
 The primary Windows artifact is
-`Thunderbird-AI-Setup-3.11.1-win-x64.exe`. It installs only for the current user
+`Thunderbird-AI-Setup-3.12.0-win-x64.exe`. It installs only for the current user
 and requires no administrator privileges.
 
 ## Automated isolation test
@@ -13,6 +13,13 @@ From the repository root:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\windows\test-setup.ps1
 ```
+
+Add `-PrivateAi` to run the same isolated test with the private AI installer.
+Build a self-distributed Windows installer with `-PrivateAi` on
+`installer/windows/build-setup.ps1`. The generated installer filename includes
+`-local-ai`. Build the standalone local AI XPI with `-PrivateAi` on
+`build-addon.ps1`. Test a direct private-IP HTTP custom endpoint and verify that
+the extension rejects an HTTP hostname and any redirect.
 
 The test uses only `%LOCALAPPDATA%\ThunderbirdAIInstallerTest` and
 `HKCU\Software\ThunderbirdAIInstallerTest`. It verifies installation, valid XPI
@@ -34,7 +41,7 @@ not quit or launch Thunderbird.
 5. Confirm the add-on appears and existing API settings remain present.
 6. Select OpenAI, Claude, Mistral, DeepSeek, and the custom endpoint in settings;
    OpenAI must be the default. With an available key, summarise an email and run
-   the API test. The popup must show **Version 3.11.1** and German UI.
+   the API test. The popup must show **Version 3.12.0** and German UI.
 7. Select **English**, save, and confirm popup, reply editor, and help switch to
    English and retain the choice after restart.
 8. Set both launch-mode selectors to **tab** without pressing the global Save

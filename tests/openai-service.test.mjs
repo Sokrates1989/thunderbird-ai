@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import test from 'node:test';
 
 import { createContext, loadScript } from '../test-support/load-script.mjs';
@@ -9,13 +10,19 @@ function loadOpenAIService({
     fetchImplementation,
     responseText = 'Ergebnis',
     provider = 'openai',
+    privateHttp = false,
     providerOverrides = {}
 } = {}) {
     const requests = [];
     const retryDelays = [];
     const recordedUsage = [];
     const context = createContext({
-        browser: { i18n: { getUILanguage: () => 'de-DE' } },
+        browser: {
+            i18n: { getUILanguage: () => 'de-DE' },
+            runtime: {
+                getManifest: () => ({ optional_host_permissions: privateHttp ? ['http://*/*'] : [] })
+            }
+        },
         fetch: fetchImplementation || (async (_url, options) => {
             requests.push(JSON.parse(options.body));
             return {
@@ -203,6 +210,42 @@ test('custom endpoints reject redirects without a retry', async () => {
         assert.equal(attempts, 1);
         assert.deepEqual(retryDelays, []);
     }
+});
+
+test('private AI requests reach a loopback model server without following redirects', async t => {
+    const paths = [];
+    const server = http.createServer((request, response) => {
+        request.resume();
+        paths.push(request.url);
+        if (request.url.startsWith('/redirect/')) {
+            response.writeHead(307, { Location: '/other-host-target' }).end();
+        } else {
+            response.writeHead(200, { 'Content-Type': 'application/json' });
+            response.end(JSON.stringify({ choices: [{ message: { content: 'Local model response' } }] }));
+        }
+    });
+    await new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', resolve);
+    });
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const { service } = loadOpenAIService({
+        privateHttp: true,
+        provider: 'custom',
+        model: 'local-model',
+        fetchImplementation: fetch,
+        providerOverrides: { baseUrl: `${base}/v1`, authMode: 'none', protocol: 'openai-chat' }
+    });
+
+    const summary = await service.generateSummary({ subject: 'Synthetic mail', content: 'Synthetic body' });
+    assert.equal(summary.content, 'Local model response');
+    const redirected = await service.testConnection({
+        provider: 'custom', baseUrl: `${base}/redirect/v1`, defaultModel: 'local-model'
+    });
+    assert.equal(redirected.success, false);
+    assert.match(redirected.message, /umgeleitet/u);
+    assert.deepEqual(paths, ['/v1/chat/completions', '/redirect/v1/chat/completions']);
 });
 
 test('transient network failures are retried before the UI receives an error', async () => {

@@ -6,7 +6,8 @@ Builds the Thunderbird AI XPI and compiles its per-user Windows setup.
 [CmdletBinding()]
 param(
     [switch]$SkipAddonBuild,
-    [switch]$TestMode
+    [switch]$TestMode,
+    [switch]$PrivateAi
 )
 
 Set-StrictMode -Version Latest
@@ -93,39 +94,32 @@ if ($extensionId -ne 'thunderbird-ai@felicitas-wisdom.com') {
     throw "Manifest extension ID '$extensionId' does not match the installer update identity."
 }
 
+$variant = if ($PrivateAi) { '-local-ai' } else { '' }
+$packages = [ordered]@{
+    auto = Join-Path $repositoryRoot "thunderbird-ai$variant.xpi"
+    de = Join-Path $repositoryRoot "thunderbird-ai-de$variant.xpi"
+    en = Join-Path $repositoryRoot "thunderbird-ai-en$variant.xpi"
+}
 if (-not $SkipAddonBuild) {
     $powerShellExecutable = (Get-Process -Id $PID).Path
+    $variantArguments = @(if ($PrivateAi) { '-PrivateAi' })
     Push-Location $repositoryRoot
     try {
-        & $powerShellExecutable -NoProfile -ExecutionPolicy Bypass -File (
-            Join-Path $repositoryRoot 'build-addon.ps1'
-        )
-        $addonBuildExitCode = $LASTEXITCODE
+        foreach ($package in $packages.GetEnumerator()) {
+            & $powerShellExecutable -NoProfile -ExecutionPolicy Bypass -File (
+                Join-Path $repositoryRoot 'build-addon.ps1'
+            ) -InstallerLanguage $package.Key -OutputPath $package.Value @variantArguments
+            if ($LASTEXITCODE -ne 0) {
+                throw "Add-on build for language '$($package.Key)' failed with exit code $LASTEXITCODE."
+            }
+        }
     }
     finally {
         Pop-Location
     }
-    if ($addonBuildExitCode -ne 0) {
-        throw "Add-on build failed with exit code $addonBuildExitCode."
-    }
-
-    foreach ($language in @('de', 'en')) {
-        $languagePackage = Join-Path $repositoryRoot "thunderbird-ai-$language.xpi"
-        & $powerShellExecutable -NoProfile -ExecutionPolicy Bypass -File (
-            Join-Path $repositoryRoot 'build-addon.ps1'
-        ) -InstallerLanguage $language -OutputPath $languagePackage
-        if ($LASTEXITCODE -ne 0) {
-            throw "Add-on build for language '$language' failed with exit code $LASTEXITCODE."
-        }
-    }
 }
 
-$packagePaths = @(
-    (Join-Path $repositoryRoot 'thunderbird-ai.xpi'),
-    (Join-Path $repositoryRoot 'thunderbird-ai-de.xpi'),
-    (Join-Path $repositoryRoot 'thunderbird-ai-en.xpi')
-)
-foreach ($packagePath in $packagePaths) {
+foreach ($packagePath in $packages.Values) {
     if (-not (Test-Path -LiteralPath $packagePath -PathType Leaf)) {
         throw "Required XPI not found at '$packagePath'."
     }
@@ -134,11 +128,17 @@ foreach ($packagePath in $packagePaths) {
         [string]$packagedManifest.browser_specific_settings.gecko.id -ne $extensionId) {
         throw "The packaged XPI '$packagePath' does not match the source manifest."
     }
+    if (($packagedManifest.optional_host_permissions -contains 'http://*/*') -ne [bool]$PrivateAi) {
+        throw "The packaged XPI '$packagePath' does not match the requested HTTP capability."
+    }
 }
 
 $compiler = Find-InnoSetupCompiler
 $setupSource = Join-Path $PSScriptRoot 'setup.iss'
 $arguments = @("/DAppVersion=$version")
+if ($PrivateAi) {
+    $arguments += '/DPrivateAi=1'
+}
 if ($TestMode) {
     $testOutput = Join-Path $repositoryRoot 'build\installer-test'
     New-Item -ItemType Directory -Path $testOutput -Force | Out-Null
@@ -153,11 +153,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 if ($TestMode) {
-    Write-Output (Join-Path $testOutput "Thunderbird-AI-Setup-$version-test.exe")
+    Write-Output (Join-Path $testOutput "Thunderbird-AI-Setup-$version$variant-test.exe")
 }
 else {
-    $versionedSetup = Join-Path $repositoryRoot "artifacts\Thunderbird-AI-Setup-$version-win-x64.exe"
-    $stableSetup = Join-Path $repositoryRoot 'artifacts\Thunderbird-AI-Setup-win-x64.exe'
+    $versionedSetup = Join-Path $repositoryRoot "artifacts\Thunderbird-AI-Setup-$version$variant-win-x64.exe"
+    $stableSetup = Join-Path $repositoryRoot "artifacts\Thunderbird-AI-Setup$variant-win-x64.exe"
     Copy-Item -LiteralPath $versionedSetup -Destination $stableSetup -Force
     Write-Output $versionedSetup
     Write-Output $stableSetup

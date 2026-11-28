@@ -59,6 +59,14 @@ Each preview links to the original-resolution image.
   </tr>
 </table>
 
+## Release 3.12.0 scope
+
+The self-distributed `-local-ai` build can connect to a custom AI server over
+HTTP when its URL uses a literal private or loopback IP address. In Settings,
+select **Custom endpoint**, enter the server's URL and model, and test the
+connection. HTTP carries selected email content and any configured API key
+without encryption. The Thunderbird Add-ons build requires a direct HTTPS URL.
+
 ## Release 3.11.1 scope
 
 Custom AI endpoints now require a direct HTTPS URL, including local and
@@ -206,9 +214,11 @@ Code subscription cannot be reused as add-on API authentication.
 DeepSeek V4 enables thinking by default. The add-on sends `thinking: disabled`
 because its email functions consume only final text and use bounded output.
 
-Custom endpoints must use a direct HTTPS URL and implement OpenAI Chat, OpenAI
-Responses, or Anthropic Messages. Choose Bearer, `x-api-key`, or no authentication
-according to the service configuration.
+Custom endpoints must implement OpenAI Chat, OpenAI Responses, or Anthropic
+Messages. Choose Bearer, `x-api-key`, or no authentication according to the
+service configuration. Use a direct HTTPS URL for the Thunderbird Add-ons
+build. The self-distributed `-local-ai` build also accepts direct HTTP to
+private or loopback IP addresses.
 
 **Automatic** model selection maps each task to the provider's fast, balanced,
 or quality preset. For OpenAI these roles are:

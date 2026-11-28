@@ -128,7 +128,7 @@ select **Test API connection** in Thunderbird, approve only
 
 1. Open **Thunderbird AI Assistant → Settings**.
 2. Select `Custom endpoint` as **AI provider**.
-3. Enter the direct HTTPS base URL as the API root. Depending on the protocol, the add-on
+3. Enter the direct base URL as the API root. Depending on the protocol, the add-on
    appends `/chat/completions`, `/responses`, or `/messages`.
 4. Select the protocol and authentication mode documented by the service.
 5. Enter the key and task-specific model IDs. An endpoint without a key must
@@ -137,11 +137,12 @@ select **Test API connection** in Thunderbird, approve only
    host exactly.
 7. Select **Test API connection**, then **Save**.
 
-HTTPS is required for all custom endpoints, including loopback and private
-network addresses. Use a certificate trusted by Thunderbird and the final API
-URL so the request can complete without a redirect. If your service only offers
-HTTP, enable TLS on the service or configure an HTTPS reverse proxy before
-updating the URL in Thunderbird.
+The Thunderbird Add-ons build requires a direct HTTPS URL with a certificate
+trusted by Thunderbird. The self-distributed `-local-ai` build also accepts
+direct HTTP to literal loopback IPs, RFC 1918 IPv4 addresses, and IPv6 unique-local
+addresses. Enter an IP such as `http://192.168.1.10:11434/v1` for a server you
+control. The add-on rejects hostnames in HTTP URLs and rejects redirects. HTTP
+sends selected email content and any API key without encryption.
 
 ## Common errors
 

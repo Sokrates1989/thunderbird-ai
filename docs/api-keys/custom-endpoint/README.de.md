@@ -137,7 +137,7 @@ synthetischen E-Mail fortfahren.
 
 1. **Thunderbird AI Assistant → Einstellungen** öffnen.
 2. Als **AI-Anbieter** `Individueller Endpunkt` wählen.
-3. Die direkte HTTPS-Basis-URL als API-Wurzel eintragen. Das Add-on ergänzt je nach Protokoll
+3. Die direkte Basis-URL als API-Wurzel eintragen. Das Add-on ergänzt je nach Protokoll
    `/chat/completions`, `/responses` oder `/messages`.
 4. Protokoll und Authentifizierungsart passend zur Dokumentation des Dienstes
    auswählen.
@@ -147,12 +147,13 @@ synthetischen E-Mail fortfahren.
    auf den eingetragenen Host zeigen.
 7. **API-Verbindung testen** und anschließend **Speichern** wählen.
 
-Für alle individuellen Endpunkte ist HTTPS erforderlich, auch für Loopback- und
-private Netzwerkadressen. Verwenden Sie ein von Thunderbird als vertrauenswürdig
-eingestuftes Zertifikat und die endgültige API-URL, damit die Anfrage ohne
-Umleitung verarbeitet werden kann. Bietet Ihr Dienst nur HTTP an, richten Sie
-TLS am Dienst oder einen HTTPS-Reverse-Proxy ein und aktualisieren Sie danach
-die URL in Thunderbird.
+Der Build für Thunderbird Add-ons benötigt eine direkte HTTPS-URL mit einem
+von Thunderbird als vertrauenswürdig eingestuften Zertifikat. Der separat
+verteilte `-local-ai`-Build erlaubt zusätzlich HTTP für direkt angegebene
+Loopback-Adressen, private IPv4-Adressen nach RFC 1918 und IPv6-Unique-Local-Adressen.
+Geben Sie für Ihren eigenen Server beispielsweise `http://192.168.1.10:11434/v1`
+ein. Das Add-on weist Hostnamen in HTTP-URLs und Umleitungen ab. HTTP überträgt
+ausgewählte E-Mail-Inhalte und einen eingetragenen API-Schlüssel unverschlüsselt.
 
 ## Häufige Fehler
 
