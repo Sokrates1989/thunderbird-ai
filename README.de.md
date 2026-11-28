@@ -62,6 +62,13 @@ Jede Vorschau öffnet beim Anklicken das Bild in seiner Originalauflösung.
   </tr>
 </table>
 
+## Umfang von Release 3.12.1
+
+Die Einstellungen laden den gespeicherten Anbieter, bevor **API-Verbindung
+testen** verfügbar ist. Ein erfolgreicher Test speichert die Anbieterkonfiguration
+der getesteten Anfrage. Änderungen am Anbieter während des Tests bleiben als
+ungespeicherte Änderungen im Formular erhalten.
+
 ## Umfang von Release 3.12.0
 
 Der separat verteilte `-local-ai`-Build kann einen individuellen AI-Server über
@@ -397,7 +404,7 @@ nichts.
 
 44. Mindestens eine Dashboard-Nachricht auswählen und so scrollen, dass weder die obere noch die untere Sammelaktionsleiste sichtbar ist. Rechts muss ein schwebender Stapel mit Auswahlanzahl sowie denselben fünf Symbolen, Farben und Aktionen für **Unbewertete Auswahl analysieren**, **Auswahl neu bewerten**, **Ausgewählte als gelesen markieren**, **Ausgewählte archivieren** und **Ausgewählte löschen** erscheinen. Hover und Tastaturfokus müssen den lokalisierten Aktionsnamen zeigen. Sobald eine vollständige Sammelaktionsleiste sichtbar wird oder die Auswahl leer ist, muss der Stapel verschwinden; während einer laufenden Aktion müssen seine Schaltflächen deaktiviert sein.
 
-Im Einzelmail-Popup wird die aktive Add-on-Version unter dem Betreff angezeigt. Nach einem Update muss dort **Version 3.12.0** stehen. Das Dashboard verwendet standardmäßig den Ungelesen-Status als Kandidatenfilter; **Gelesene Nachrichten einbeziehen** erweitert den Posteingangsbestand nur für die aktuelle Thunderbird-Sitzung. Für die im Dashboard ausgewerteten Nachrichten bleiben die AI-Scores lokal gespeichert und erlauben den Filter **Nur nicht analysierte**; Nachrichten, die außerhalb des Dashboards analysiert wurden, erhalten dadurch jedoch keine Dashboard-Markierung.
+Im Einzelmail-Popup wird die aktive Add-on-Version unter dem Betreff angezeigt. Nach einem Update muss dort **Version 3.12.1** stehen. Das Dashboard verwendet standardmäßig den Ungelesen-Status als Kandidatenfilter; **Gelesene Nachrichten einbeziehen** erweitert den Posteingangsbestand nur für die aktuelle Thunderbird-Sitzung. Für die im Dashboard ausgewerteten Nachrichten bleiben die AI-Scores lokal gespeichert und erlauben den Filter **Nur nicht analysierte**; Nachrichten, die außerhalb des Dashboards analysiert wurden, erhalten dadurch jedoch keine Dashboard-Markierung.
 
 Die Einstellungen enthalten eine **Support- und Speicherdiagnose**. Sie zeigt Hintergrundstart, Abhängigkeitsstatus, Laufzeiten und eine inhaltsfreie Prüfung lokaler Einstellungsdaten. API-Schlüssel werden ausschließlich als „vorhanden/nicht vorhanden“ gemeldet. Kann der Hintergrunddienst nicht starten, werden vorhandene Einstellungen lokal und schreibgeschützt dargestellt; Speichern und Zurücksetzen bleiben bis zu einem erfolgreichen Start deaktiviert.
 

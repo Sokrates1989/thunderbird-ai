@@ -458,9 +458,8 @@ const ApiConfigComponent = class {
         return this.providerConfigurations[this.activeProvider];
     }
 
-    /** Request only the exact custom endpoint origin from a direct user action. */
-    async ensureEndpointPermission() {
-        const configuration = this.getActiveProviderConfiguration();
+    /** Request the exact custom endpoint origin for the supplied or current provider. */
+    async ensureEndpointPermission(configuration = this.getActiveProviderConfiguration()) {
         if (configuration.provider !== 'custom') {
             return true;
         }

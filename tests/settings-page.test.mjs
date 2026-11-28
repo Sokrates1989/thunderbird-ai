@@ -73,7 +73,56 @@ test('settings actions distinguish persisted values from unsaved edits', () => {
     assert.equal(floatingSave.button.dataset.state, 'dirty');
 });
 
-test('a successful API test automatically persists the tested settings', async () => {
+test('provider editing and the API test stay disabled until Settings initializes', async () => {
+    const providerInput = { disabled: false };
+    const testApiBtn = { disabled: false };
+    const context = createContext({
+        document: { querySelectorAll: () => [providerInput, testApiBtn] },
+        CONFIG: { ACTIONS: { GET_SETTINGS: 'getSettings' } }
+    });
+    loadScript(context, 'thunderbird-ai/components/settings/SettingsManager.js');
+    loadScript(context, 'thunderbird-ai/components/settings/ApiTestComponent.js');
+    const manager = Object.create(context.SettingsManager.prototype);
+    const component = Object.create(context.ApiTestComponent.prototype);
+    const availability = [];
+    let finishReading;
+    const readSettings = new Promise(resolve => { finishReading = resolve; });
+    let reads = 0;
+    let providerApplied = false;
+
+    manager.settingsLoaded = false;
+    manager.createComponents = () => {
+        manager.components = {
+            actions: {
+                setPersistenceAvailable: available => availability.push(available),
+                markSettingsPersisted() {}
+            },
+            apiConfig: { getCurrentValues: () => { reads++; } },
+            statistics: { start() {} },
+            scoreArchive: { loadArchive() {} }
+        };
+    };
+    manager.sendReadRequest = () => readSettings;
+    manager.updateAllComponents = settings => { providerApplied = settings.aiProvider === 'custom'; };
+    manager.collectAllSettings = () => ({});
+    component.settingsManager = manager;
+    component.elements = { testApiBtn };
+
+    const initialization = manager.initialize();
+    assert.equal(providerInput.disabled, true);
+    assert.equal(testApiBtn.disabled, true);
+    await component.testApiConnection();
+    assert.equal(reads, 0);
+
+    finishReading({ aiProvider: 'custom' });
+    await initialization;
+    assert.equal(providerApplied, true);
+    assert.equal(providerInput.disabled, false);
+    assert.equal(testApiBtn.disabled, false);
+    assert.deepEqual(availability, [false, true]);
+});
+
+test('a successful API test persists the provider snapshot and leaves later edits unsaved', async () => {
     const translations = {
         apiTestButton: 'Test API connection',
         apiTesting: 'Testing…',
@@ -82,58 +131,90 @@ test('a successful API test automatically persists the tested settings', async (
         apiTestSettingsSaveFailed: '{message} The connection worked, but saving failed.'
     };
     const context = createContext({
-        CONFIG: { ACTIONS: { TEST_API: 'testApi' }, AI: { PROVIDERS: {
+        CONFIG: { ACTIONS: { TEST_API: 'testApi', SAVE_SETTINGS: 'saveSettings' }, AI: { PROVIDERS: {
             custom: { apiKeyRequired: false }
         } } },
         I18n: {
             t: (key, values = {}) => (translations[key] || key).replace(
                 /\{(\w+)\}/gu,
                 (_match, name) => String(values[name] ?? '')
-            )
+            ),
+            getLanguage: () => 'en',
+            setLanguage: async () => {}
         },
         SafeDom: { setIconLabel() {} },
         AIProviderService: { resolveModel: () => 'local-model' },
-        console: { error() {} }
+        console: { error() {} },
+        structuredClone
     });
     loadScript(context, 'thunderbird-ai/components/settings/ApiTestComponent.js');
+    loadScript(context, 'thunderbird-ai/components/settings/ActionsComponent.js');
     const component = Object.create(context.ApiTestComponent.prototype);
-    const saveOptions = [];
+    const actions = Object.create(context.ActionsComponent.prototype);
+    const before = {
+        provider: 'custom',
+        apiKey: '',
+        baseUrl: 'http://127.0.0.1:11434/v1',
+        taskModels: { bulkTriage: 'local-model' }
+    };
+    const draft = {
+        aiProvider: 'custom',
+        aiProviderConfigurations: { custom: structuredClone(before) }
+    };
+    const permissions = [];
     const requests = [];
+    let finishRequest;
+    const apiResult = new Promise(resolve => { finishRequest = resolve; });
     component.settingsManager = {
+        settingsLoaded: true,
+        currentSettings: {},
         components: {
             apiConfig: {
-                getActiveProviderConfiguration: () => ({
-                    provider: 'custom',
-                    apiKey: '',
-                    taskModels: { bulkTriage: 'local-model' }
-                }),
-                ensureEndpointPermission: async () => true
-            },
-            actions: {
-                saveSettings: async options => {
-                    saveOptions.push(options);
+                getCurrentValues: () => draft,
+                ensureEndpointPermission: async configuration => {
+                    permissions.push(configuration);
                     return true;
                 }
-            }
+            },
+            actions
         },
+        collectAllSettings: () => ({ ...draft, uiLanguage: 'en' }),
         sendToBackground: async (action, data) => {
             requests.push({ action, data });
-            return { success: true, message: 'Connection okay.' };
+            return action === 'testApi' ? apiResult : { success: true };
         }
     };
+    actions.settingsManager = component.settingsManager;
+    actions.persistenceAvailable = true;
+    actions.elements = { saveControls: [], resetButtons: [] };
     component.elements = {
         testApiBtn: { disabled: false },
         testResult: { textContent: '', className: '' }
     };
 
+    const inFlight = component.testApiConnection();
+    await Promise.resolve();
+    assert.equal(component.elements.testApiBtn.disabled, true);
     await component.testApiConnection();
+    assert.equal(requests.length, 1);
 
-    assert.equal(requests[0].action, 'testApi');
-    assert.deepEqual(JSON.parse(JSON.stringify(saveOptions)), [{
-        endpointPermissionGranted: true,
-        showSuccessStatus: false,
-        showFailureStatus: false
-    }]);
+    draft.aiProvider = 'openai';
+    draft.aiProviderConfigurations.custom.baseUrl = 'https://new-settings.example/v1';
+    finishRequest({ success: true, message: 'Connection okay.' });
+    await inFlight;
+
+    assert.deepEqual(permissions, [before]);
+    assert.deepEqual(JSON.parse(JSON.stringify(requests)), [
+        { action: 'testApi', data: { providerConfig: before, model: 'local-model' } },
+        { action: 'saveSettings', data: {
+            aiProvider: 'custom',
+            aiProviderConfigurations: { custom: before },
+            uiLanguage: 'en'
+        } }
+    ]);
+    assert.equal(draft.aiProvider, 'openai');
+    assert.equal(actions.isDirty, true);
+    assert.equal(component.elements.testApiBtn.disabled, false);
     assert.equal(
         component.elements.testResult.textContent,
         '✅ Connection okay. Settings were saved automatically.'
@@ -150,7 +231,7 @@ test('settings expose built-in and compatible custom AI provider controls', () =
     assert.match(apiConfig, /id: 'aiProvider'/u);
     assert.match(apiConfig, /id: 'providerEndpoint'/u);
     assert.match(apiConfig, /id: 'providerProtocol'/u);
-    assert.match(apiConfig, /ensureEndpointPermission\(\)/u);
+    assert.match(apiConfig, /ensureEndpointPermission\(/u);
     assert.match(apiConfig, /browser\.permissions\.request/u);
     assert.deepEqual(manifest.host_permissions, [
         'https://api.openai.com/*',

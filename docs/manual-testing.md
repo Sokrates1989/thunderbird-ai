@@ -203,7 +203,7 @@ Thunderbird behavior that mocks cannot prove.
     soon as either complete bar is visible or the selection becomes empty; its
     buttons must remain visible but disabled while an action is running.
 
-The single-message popup must show version 3.12.0. The dashboard uses unread
+The single-message popup must show version 3.12.1. The dashboard uses unread
 status as its default candidate filter; **Include read messages** broadens that
 scope only for the current Thunderbird session. Analysis performed outside the
 dashboard does not automatically create a dashboard score record.

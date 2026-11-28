@@ -59,6 +59,12 @@ Each preview links to the original-resolution image.
   </tr>
 </table>
 
+## Release 3.12.1 scope
+
+Settings loads the saved provider before enabling **Test API connection**.
+A successful test saves the provider configuration used for that request.
+Provider edits made during the test remain in the form as unsaved changes.
+
 ## Release 3.12.0 scope
 
 The self-distributed `-local-ai` build can connect to a custom AI server over

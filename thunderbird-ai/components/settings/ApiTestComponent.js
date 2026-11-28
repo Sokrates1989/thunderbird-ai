@@ -95,38 +95,33 @@ const ApiTestComponent = class {
     attachEventListeners() {
         // API test button click
         this.elements.testApiBtn.addEventListener('click', () => {
-            this.testApiConnection();
+            void this.testApiConnection();
         });
     }
 
     /**
      * Test API connection
      * 
-     * Tests the visible provider configuration and saves it only after a successful test.
-     * Shows loading state and provides feedback for both connection and persistence.
+     * Tests the provider configuration captured at click time after settings load.
+     * Saves that same configuration after a successful response, even if the form changed.
      * 
      * @async
      * @example
      * await this.testApiConnection();
      */
     async testApiConnection() {
+        if (!this.settingsManager.settingsLoaded || this.elements.testApiBtn.disabled) {
+            return;
+        }
         try {
             const apiConfig = this.settingsManager.components.apiConfig;
-            const providerConfig = apiConfig.getActiveProviderConfiguration();
+            const providerSettings = structuredClone(apiConfig.getCurrentValues());
+            const providerConfig = providerSettings.aiProviderConfigurations[providerSettings.aiProvider];
             const definition = CONFIG.AI.PROVIDERS[providerConfig.provider];
             if (definition.apiKeyRequired && !providerConfig.apiKey) {
                 this.showTestResult(`❌ ${I18n.t('apiKeyRequiredForTest')}`, 'error');
                 return;
             }
-            const permissionGranted = await apiConfig.ensureEndpointPermission();
-            if (!permissionGranted) {
-                this.showTestResult(`❌ ${I18n.t('providerPermissionDenied')}`, 'error');
-                return;
-            }
-            const model = providerConfig.taskModels.bulkTriage
-                || globalThis.AIProviderService.resolveModel(providerConfig, 'test');
-
-            // Show loading state
             this.elements.testApiBtn.disabled = true;
             SafeDom.setIconLabel(
                 this.elements.testApiBtn,
@@ -134,6 +129,13 @@ const ApiTestComponent = class {
                 I18n.t('apiTesting'),
                 'test-button-label'
             );
+            const permissionGranted = await apiConfig.ensureEndpointPermission(providerConfig);
+            if (!permissionGranted) {
+                this.showTestResult(`❌ ${I18n.t('providerPermissionDenied')}`, 'error');
+                return;
+            }
+            const model = providerConfig.taskModels.bulkTriage
+                || globalThis.AIProviderService.resolveModel(providerConfig, 'test');
 
             // Test the connection
             const result = await this.settingsManager.sendToBackground(CONFIG.ACTIONS.TEST_API, {
@@ -143,6 +145,7 @@ const ApiTestComponent = class {
 
             if (result.success) {
                 const settingsSaved = await this.settingsManager.components.actions.saveSettings({
+                    providerSettings,
                     endpointPermissionGranted: true,
                     showSuccessStatus: false,
                     showFailureStatus: false

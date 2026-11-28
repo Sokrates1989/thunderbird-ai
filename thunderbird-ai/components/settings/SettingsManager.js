@@ -51,6 +51,7 @@ const SettingsManager = class {
     async initialize() {
         this.createComponents();
         this.components.actions.setPersistenceAvailable(false);
+        this.setFormReadOnly(true);
         await this.loadInitialSettings();
     }
 
@@ -93,9 +94,10 @@ const SettingsManager = class {
             }
             this.currentSettings = settings;
             this.updateAllComponents(settings);
+            this.components.actions.markSettingsPersisted(this.collectAllSettings());
             this.settingsLoaded = true;
             this.components.actions.setPersistenceAvailable(true);
-            this.components.actions.markSettingsPersisted(this.collectAllSettings());
+            this.setFormReadOnly(false);
             this.components.statistics.start();
             void this.components.scoreArchive.loadArchive();
         } catch (error) {
@@ -106,13 +108,15 @@ const SettingsManager = class {
 
     /** Show the actual local values without allowing a broken background to overwrite them. */
     async loadReadOnlyFallback(backgroundError) {
+        this.settingsLoaded = false;
+        this.components.actions.setPersistenceAvailable(false);
+        this.setFormReadOnly(true);
         try {
             const settings = await globalThis.StorageManager.getSettings({ migrate: false });
             this.currentSettings = settings;
             this.updateAllComponents(settings);
             this.components.statistics.updateDisplay(settings);
             this.components.scoreArchive.showUnavailable();
-            this.setFormReadOnly(true);
             this.showStatus(I18n.t('settingsBackgroundUnavailableReadOnly'), 'error', 0);
         } catch (storageError) {
             console.error('Could not read local settings fallback:', storageError);
@@ -124,7 +128,7 @@ const SettingsManager = class {
         });
     }
 
-    /** Prevent transient form defaults from being mistaken for writable authoritative values. */
+    /** Keep form editing and API tests disabled until the authoritative settings have loaded. */
     setFormReadOnly(readOnly) {
         const selectors = [
             '#language-section select',

@@ -151,17 +151,18 @@ const ActionsComponent = class {
     /**
      * Save settings
      * 
-     * Collects all settings from components and saves them to storage.
-     * Shows success or error feedback to the user.
+     * Saves the form, using the tested provider snapshot when supplied.
+     * Keeps edits that differ from the saved snapshot marked as unsaved.
      * 
      * @async
-     * @param {Object} options - Permission and feedback behavior for this save
+     * @param {Object} options - Optional tested provider settings, permission, and feedback behavior
      * @returns {Promise<boolean>} Whether the settings were persisted
      * @example
      * await this.saveSettings();
      */
     async saveSettings(options = {}) {
         const {
+            providerSettings,
             endpointPermissionGranted = false,
             showSuccessStatus = true,
             showFailureStatus = true
@@ -180,7 +181,7 @@ const ActionsComponent = class {
             return false;
         }
         try {
-            const settings = this.settingsManager.collectAllSettings();
+            const settings = { ...this.settingsManager.collectAllSettings(), ...providerSettings };
             const permissionGranted = endpointPermissionGranted
                 || await this.settingsManager.components.apiConfig.ensureEndpointPermission();
             if (!permissionGranted) {
@@ -322,13 +323,14 @@ const ActionsComponent = class {
         return JSON.stringify(this.normalizeSettingsValue(settings || {}));
     }
 
-    /** Establish the authoritative snapshot represented by the currently rendered fields. */
+    /** Establish the saved snapshot and keep later form edits marked as unsaved. */
     markSettingsPersisted(settings, { showFeedback = false } = {}) {
         this.persistedSettings = this.normalizeSettingsValue(settings || {});
-        this.isDirty = false;
+        this.isDirty = this.settingsFingerprint(this.settingsManager.collectAllSettings())
+            !== JSON.stringify(this.persistedSettings);
         clearTimeout(this.savedFeedbackTimer);
-        this.savedFeedbackVisible = Boolean(showFeedback);
-        if (showFeedback) {
+        this.savedFeedbackVisible = showFeedback && !this.isDirty;
+        if (this.savedFeedbackVisible) {
             this.savedFeedbackTimer = setTimeout(() => {
                 this.savedFeedbackVisible = false;
                 this.renderSaveState();
