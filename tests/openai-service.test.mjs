@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import test from 'node:test';
 
 import { createContext, loadScript } from '../test-support/load-script.mjs';
@@ -59,40 +58,6 @@ function loadOpenAIService({
     };
     loadScript(context, 'common/utils/openai.js');
     return { recordedUsage, retryDelays, service: context.OpenAIService, requests };
-}
-
-/** Start a dependency-free OpenAI-compatible endpoint for a real socket-level request. */
-async function startLocalChatEndpoint(t) {
-    const requests = [];
-    const server = http.createServer((request, response) => {
-        const chunks = [];
-        request.on('data', chunk => chunks.push(chunk));
-        request.on('end', () => {
-            requests.push({
-                method: request.method,
-                path: request.url,
-                body: JSON.parse(Buffer.concat(chunks).toString('utf8'))
-            });
-            response.writeHead(200, { 'Content-Type': 'application/json' });
-            response.end(JSON.stringify({
-                model: 'local-qwen-mock',
-                choices: [{ message: { content: 'Local endpoint response' } }],
-                usage: { prompt_tokens: 8, completion_tokens: 3 }
-            }));
-        });
-    });
-    await new Promise((resolve, reject) => {
-        server.once('error', reject);
-        server.listen(0, '0.0.0.0', resolve);
-    });
-    t.after(() => new Promise((resolve, reject) => {
-        server.close(error => error ? reject(error) : resolve());
-    }));
-    const requestHost = process.env.LOCAL_ENDPOINT_TEST_HOST || '127.0.0.1';
-    return {
-        baseUrl: `http://${requestHost}:${server.address().port}/v1`,
-        requests
-    };
 }
 
 function successfulResponse(content = 'Ergebnis', usage = null) {
@@ -156,15 +121,23 @@ test('successful responses record model-specific token usage for cost statistics
     }]);
 });
 
-test('persisted custom configuration reaches a real local endpoint for test and summary', async t => {
-    const endpoint = await startLocalChatEndpoint(t);
+test('persisted custom configuration uses the direct HTTPS URL for test and summary', async () => {
+    const requests = [];
     const { service } = loadOpenAIService({
-        fetchImplementation: fetch,
+        fetchImplementation: async (url, options) => {
+            requests.push({ url, options, body: JSON.parse(options.body) });
+            return Response.json({
+                model: 'local-qwen-mock',
+                choices: [{ message: { content: 'Local endpoint response' } }],
+                usage: { prompt_tokens: 8, completion_tokens: 3 }
+            });
+        },
         model: 'qwen',
         provider: 'custom',
         providerOverrides: {
-            authMode: 'none',
-            baseUrl: endpoint.baseUrl,
+            authMode: 'bearer',
+            apiKey: 'test-key',
+            baseUrl: 'https://localhost:11434/v1',
             protocol: 'openai-chat'
         },
         taskModels: {}
@@ -180,12 +153,56 @@ test('persisted custom configuration reaches a real local endpoint for test and 
 
     assert.equal(connection.success, true);
     assert.equal(summary.content, 'Local endpoint response');
-    assert.deepEqual(endpoint.requests.map(request => request.path), [
-        '/v1/chat/completions',
-        '/v1/chat/completions'
-    ]);
-    assert.ok(endpoint.requests[0].body.messages);
-    assert.match(endpoint.requests[1].body.messages[1].content, /Synthetic local endpoint test/u);
+    assert.equal(requests.length, 2);
+    for (const { url, options } of requests) {
+        assert.equal(url, 'https://localhost:11434/v1/chat/completions');
+        assert.equal(options.redirect, 'manual');
+        assert.equal(options.headers.Authorization, 'Bearer test-key');
+    }
+    assert.ok(requests[0].body.messages);
+    assert.match(requests[1].body.messages[1].content, /Synthetic local endpoint test/u);
+});
+
+test('saved HTTP settings reject testing and email actions before fetch', async () => {
+    let attempts = 0;
+    const { service } = loadOpenAIService({
+        provider: 'custom',
+        model: 'qwen',
+        providerOverrides: { baseUrl: 'http://127.0.0.1:11434/v1', apiKey: 'test-key' },
+        fetchImplementation: async () => { attempts += 1; }
+    });
+
+    const connection = await service.testConnection();
+    assert.equal(connection.success, false);
+    assert.match(connection.message, /HTTPS/u);
+    await assert.rejects(service.generateSummary({ content: 'Synthetic email' }), /HTTPS/u);
+    await assert.rejects(service.request('reply', { input: 'Synthetic email' }), /HTTPS/u);
+    assert.equal(attempts, 0);
+});
+
+test('custom endpoints reject redirects without a retry', async () => {
+    for (const response of [
+        { status: 0, type: 'opaqueredirect' },
+        new Response(null, { status: 307, headers: { Location: 'http://localhost/v1' } })
+    ]) {
+        let attempts = 0;
+        const { service, retryDelays } = loadOpenAIService({
+            provider: 'custom',
+            model: 'qwen',
+            providerOverrides: { baseUrl: 'https://localhost/v1' },
+            fetchImplementation: async (_url, { redirect }) => {
+                assert.equal(redirect, 'manual');
+                attempts += 1;
+                return response;
+            }
+        });
+
+        const connection = await service.testConnection();
+        assert.equal(connection.success, false);
+        assert.match(connection.message, /umgeleitet/u);
+        assert.equal(attempts, 1);
+        assert.deepEqual(retryDelays, []);
+    }
 });
 
 test('transient network failures are retried before the UI receives an error', async () => {

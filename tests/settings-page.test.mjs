@@ -159,8 +159,7 @@ test('settings expose built-in and compatible custom AI provider controls', () =
         'https://api.deepseek.com/*'
     ]);
     assert.deepEqual(manifest.optional_host_permissions, [
-        'https://*/*',
-        'http://*/*'
+        'https://*/*'
     ]);
 });
 

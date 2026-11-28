@@ -3,7 +3,7 @@
 > [Deutsche Version](atn-submission.de.md)
 
 This document contains copy-ready listing and reviewer information for the
-current submission of AI Mail Assistant for Thunderbird 3.11.0. Keep the
+current submission of AI Mail Assistant for Thunderbird 4.0.0. Keep the
 listing synchronized with `PRIVACY.md` whenever providers or data categories
 change.
 
@@ -17,7 +17,7 @@ Official references:
 
 - Name: `AI Mail Assistant for Thunderbird`
 - Extension ID: `thunderbird-ai@felicitas-wisdom.com`
-- Version: `3.11.0`
+- Version: `4.0.0`
 - Minimum Thunderbird: `128.0`
 - Recommended primary category: `Message and News Reading`
 - Recommended secondary category, if available: `Message Composition`
@@ -133,15 +133,15 @@ advertised platform.
    macOS installers are outside the ATN submission and must not be uploaded.
 3. Sign in to the Thunderbird Add-ons Developer Hub, open **My Add-ons → AI Mail
    Assistant → Upload New Version**, and upload
-   `artifacts/thunderbird-ai-3.11.0.xpi`.
-4. Add the copy-ready 3.11.0 version notes below. Existing listing identity,
+   `artifacts/thunderbird-ai-4.0.0.xpi`.
+4. Add the copy-ready 4.0.0 version notes below. Existing listing identity,
    categories, license, screenshots, and privacy text need changes only when the
    corresponding product behavior or disclosure changed.
 5. Review the synthetic-data screenshots and replace only outdated views. Never
    expose account addresses, message content, or provider credentials.
 6. Answer **Yes** to the source-code question because the build flattens two
    source trees into the XPI. Attach
-   `artifacts/thunderbird-ai-3.11.0-atn-source.zip` and the build instructions
+   `artifacts/thunderbird-ai-4.0.0-atn-source.zip` and the build instructions
    from `ATN_SOURCE_BUILD.md`; the source itself remains readable and contains
    no minified or bundled third-party code.
 7. Put the functional test notes below and a temporary low-limit reviewer API
@@ -152,11 +152,11 @@ advertised platform.
 9. After approval, install once from the public listing in a clean profile,
    verify update identity and core actions, then revoke the temporary key.
 
-## Version 3.11.0 notes
+## Version 4.0.0 notes
 
-The Inbox dashboard now lets you change the total number of messages shown
-across accounts. The limit defaults to 50 and is saved automatically in your
-Thunderbird profile. It applies to the combined view and cross-account AI sorts.
+Custom AI endpoints now require a direct HTTPS URL, including local and private
+network servers. Update an existing HTTP URL in Settings and test the connection.
+The add-on rejects redirects before they can forward email data or API keys.
 
 ## Permission explanations
 
@@ -179,7 +179,6 @@ Thunderbird profile. It applies to the combined view and cross-account AI sorts.
 | `https://api.mistral.ai/*` | Reach the built-in Mistral HTTPS API only after an explicit AI action. |
 | `https://api.deepseek.com/*` | Reach the built-in DeepSeek HTTPS API only after an explicit AI action. |
 | Optional `https://*/*` | Declare the bounded capability needed for custom HTTPS endpoints; the add-on requests only the exact configured host when the user saves or tests it. |
-| Optional `http://*/*` | Declare the capability required to request an exact custom HTTP host. Runtime validation accepts only loopback, IPv4 private-use, or IPv6 unique-local address literals; public, hostname, link-local, and shared-address HTTP endpoints are rejected before permission is requested. |
 
 ## Validator warning classification
 
@@ -210,8 +209,8 @@ that warning separately so it cannot be confused with the 57 ATN findings.
 
 ## Reviewer notes
 
-1. Upload `artifacts/thunderbird-ai-3.11.0.xpi` as the listed extension update.
-2. Attach `artifacts/thunderbird-ai-3.11.0-atn-source.zip` as source code.
+1. Upload `artifacts/thunderbird-ai-4.0.0.xpi` as the listed extension update.
+2. Attach `artifacts/thunderbird-ai-4.0.0-atn-source.zip` as source code.
 3. The source archive contains `ATN_SOURCE_BUILD.md` with a no-network XPI build.
 4. Test on Thunderbird 128 or newer with a synthetic email account and synthetic
    messages only.

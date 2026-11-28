@@ -38,7 +38,9 @@ const OpenAIService = {
             if (definition.apiKeyRequired && !configuration.apiKey) {
                 return { success: false, message: I18n.t('apiKeyMissing') };
             }
-            if (!globalThis.AIProviderService.isConfigured(configuration, 'test')) {
+            if (!globalThis.AIProviderService.isConfigured(configuration, 'test', {
+                throwOnInvalidEndpoint: true
+            })) {
                 return { success: false, message: I18n.t('providerConfigurationIncomplete') };
             }
 
@@ -64,7 +66,9 @@ const OpenAIService = {
 
     async generateSummary(message) {
         const settings = await this.getSettings();
-        if (!globalThis.AIProviderService.isConfigured(settings.configuration, 'summarize')) {
+        if (!globalThis.AIProviderService.isConfigured(settings.configuration, 'summarize', {
+            throwOnInvalidEndpoint: true
+        })) {
             return {
                 content: this.generateFallbackSummary(message),
                 usedApi: false,
@@ -450,6 +454,7 @@ const OpenAIService = {
     async performRequest(configuration, model, profile, payload) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), CONFIG.UI.LOADING_TIMEOUT);
+        const customEndpoint = configuration.provider === 'custom';
 
         try {
             const providerRequest = globalThis.AIProviderService.createRequest(
@@ -464,6 +469,7 @@ const OpenAIService = {
                     method: 'POST',
                     headers: providerRequest.headers,
                     signal: controller.signal,
+                    redirect: customEndpoint ? 'manual' : 'follow',
                     body: JSON.stringify(providerRequest.body)
                 });
             } catch (error) {
@@ -477,6 +483,10 @@ const OpenAIService = {
                     retryable: true,
                     reason: 'network'
                 });
+            }
+            if (customEndpoint && (response.type === 'opaqueredirect'
+                || (response.status >= 300 && response.status < 400))) {
+                throw this.createRequestError('providerEndpointRedirect');
             }
             if (!response.ok) {
                 const errorBody = await response.json().catch(() => ({}));

@@ -20,8 +20,8 @@ gespeicherte Korrekturbeispiele senden. Unterstützte Ziele sind:
 - Claude unter `https://api.anthropic.com/` mit Anthropic Messages API;
 - Mistral unter `https://api.mistral.ai/` mit Chat Completions;
 - DeepSeek unter `https://api.deepseek.com/` mit Chat Completions; oder
-- ein individueller HTTPS-Endpunkt beziehungsweise ein HTTP-Endpunkt unter
-  einer Loopback- oder privaten IP-Adresse mit kompatiblem gewählten Protokoll.
+- ein individueller Endpunkt mit direkter HTTPS-URL und einem vom Nutzer
+  gewählten kompatiblen Protokoll.
 
 Der Maintainer leitet diese Anfragen nicht über einen eigenen Dienst. Anbieter
 oder Endpunktbetreiber bestimmen serverseitige Verarbeitung, Aufbewahrung,

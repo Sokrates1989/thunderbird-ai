@@ -3,7 +3,7 @@
 > [English version](atn-submission.md)
 
 Dieses Dokument enthält direkt verwendbare Listing- und Reviewer-Informationen
-für die aktuelle Einreichung von AI Mail Assistant for Thunderbird 3.11.0. Bei
+für die aktuelle Einreichung von AI Mail Assistant for Thunderbird 4.0.0. Bei
 Änderungen an Anbietern oder Datenkategorien muss es mit
 `PRIVACY.de.md` synchron bleiben.
 
@@ -17,7 +17,7 @@ Offizielle Referenzen:
 
 - Name: `AI Mail Assistant for Thunderbird`
 - Erweiterungs-ID: `thunderbird-ai@felicitas-wisdom.com`
-- Version: `3.11.0`
+- Version: `4.0.0`
 - Minimales Thunderbird: `128.0`
 - Empfohlene Hauptkategorie: `Message and News Reading`
 - Empfohlene Nebenkategorie, falls verfügbar: `Message Composition`
@@ -119,15 +119,15 @@ Wegwerf-Thunderbird-Profil auf jeder beworbenen Plattform erfolgen.
    hochgeladen werden.
 3. Im Thunderbird-Add-ons-Entwicklerbereich **Meine Add-ons → AI Mail Assistant
    → Neue Version hochladen** öffnen und
-   `artifacts/thunderbird-ai-3.11.0.xpi` hochladen.
-4. Die unten vorbereiteten Versionshinweise für 3.11.0 eintragen. Vorhandene
+   `artifacts/thunderbird-ai-4.0.0.xpi` hochladen.
+4. Die unten vorbereiteten Versionshinweise für 4.0.0 eintragen. Vorhandene
    Listing-Identität, Kategorien, Lizenz, Screenshots und Datenschutzerklärung
    müssen nur geändert werden, wenn sich das jeweilige Verhalten oder die
    Offenlegung geändert hat.
 5. Screenshots mit synthetischen Daten prüfen und nur veraltete Ansichten
    ersetzen. Keine Kontoadressen, Nachrichteninhalte oder Zugangsdaten zeigen.
 6. Die Quellcode-Frage mit **Ja** beantworten, weil der Build zwei Quellbäume im
-   XPI-Stamm zusammenführt. `artifacts/thunderbird-ai-3.11.0-atn-source.zip` und
+   XPI-Stamm zusammenführt. `artifacts/thunderbird-ai-4.0.0-atn-source.zip` und
    die Build-Anleitung aus `ATN_SOURCE_BUILD.de.md` anhängen; der Quellcode
    bleibt lesbar und enthält keinen minifizierten oder gebündelten Drittcode.
 7. Die folgenden Funktionstests und einen temporären, niedrig limitierten
@@ -141,12 +141,12 @@ Wegwerf-Thunderbird-Profil auf jeder beworbenen Plattform erfolgen.
    installieren, Update-Identität und Kernaktionen prüfen und den temporären
    Schlüssel widerrufen.
 
-## Versionshinweise 3.11.0
+## Versionshinweise 4.0.0
 
-In der Posteingangsübersicht lässt sich jetzt einstellen, wie viele Nachrichten
-kontenübergreifend angezeigt werden. Das Limit ist standardmäßig 50 und wird
-automatisch im Thunderbird-Profil gespeichert. Es gilt für die kombinierte
-Ansicht und kontenübergreifende AI-Sortierungen.
+Individuelle AI-Endpunkte benötigen jetzt eine direkte HTTPS-URL, auch auf dem
+eigenen Rechner oder im privaten Netzwerk. Aktualisieren Sie eine vorhandene
+HTTP-URL in den Einstellungen und testen Sie die Verbindung. Das Add-on weist
+Umleitungen ab, bevor E-Mail-Daten oder API-Schlüssel weitergegeben werden.
 
 ## Berechtigungserklärungen
 
@@ -169,7 +169,6 @@ Ansicht und kontenübergreifende AI-Sortierungen.
 | `https://api.mistral.ai/*` | Mistral erst nach ausdrücklicher AI-Aktion erreichen. |
 | `https://api.deepseek.com/*` | DeepSeek erst nach ausdrücklicher AI-Aktion erreichen. |
 | Optional `https://*/*` | Nur den exakt konfigurierten individuellen HTTPS-Host nach Nutzeraktion anfordern. |
-| Optional `http://*/*` | Die Fähigkeit deklarieren, einen exakten individuellen HTTP-Host anzufordern. Die Laufzeitprüfung akzeptiert nur Loopback-, private IPv4- oder Unique-Local-IPv6-Adressliterale; öffentliche HTTP-Endpunkte, Hostnamen sowie Link-Local- und Shared-Address-Bereiche werden vor der Berechtigungsanfrage abgewiesen. |
 
 ## Einordnung der Validator-Warnungen
 
@@ -204,8 +203,8 @@ aus, damit sie nicht mit den 57 ATN-Funden verwechselt wird.
 
 ## Reviewer-Hinweise
 
-1. `artifacts/thunderbird-ai-3.11.0.xpi` als Update der gelisteten Erweiterung hochladen.
-2. `artifacts/thunderbird-ai-3.11.0-atn-source.zip` als Quellcode anhängen.
+1. `artifacts/thunderbird-ai-4.0.0.xpi` als Update der gelisteten Erweiterung hochladen.
+2. `artifacts/thunderbird-ai-4.0.0-atn-source.zip` als Quellcode anhängen.
 3. Das Quellarchiv enthält `ATN_SOURCE_BUILD.de.md` mit einem netzwerkfreien
    XPI-Build.
 4. Thunderbird 128 oder neuer mit synthetischem Konto und Nachrichten verwenden.

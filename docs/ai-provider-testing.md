@@ -14,7 +14,7 @@ live test requires a key entered locally in Thunderbird.
 | Claude (Anthropic) | Messages endpoint, `x-api-key`, version header, model routing, and response parser | pending | Contract tested |
 | Mistral | Chat Completions endpoint, Bearer authentication, model routing, and response parser | pending | Contract tested |
 | DeepSeek | Chat Completions endpoint, Bearer authentication, disabled thinking mode, model routing, and response parser | API test and single-message analysis reported successful on 23 August 2026 | Smoke test successful; full acceptance pending |
-| Custom endpoint | Three protocols, three authentication modes, exact host permission, and HTTP security boundary | depends on the service | Contract tested |
+| Custom endpoint | Three protocols, three authentication modes, exact HTTPS host permission, and redirect rejection | depends on the service | Contract tested |
 
 ## Full manual acceptance
 

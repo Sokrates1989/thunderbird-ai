@@ -15,7 +15,7 @@ Thunderbird eingetragenen Schlüssel durchgeführt werden.
 | Claude (Anthropic) | Messages-Endpunkt, `x-api-key`, Versionsheader, Modellrouting und Antwortparser | noch offen | Vertrag getestet |
 | Mistral | Chat-Completions-Endpunkt, Bearer-Authentifizierung, Modellrouting und Antwortparser | noch offen | Vertrag getestet |
 | DeepSeek | Chat-Completions-Endpunkt, Bearer-Authentifizierung, deaktivierter Denkmodus, Modellrouting und Antwortparser | API-Test und Einzelmail-Analyse am 23.08.2026 erfolgreich gemeldet | Smoke-Test erfolgreich; vollständige Abnahme offen |
-| Individueller Endpunkt | drei Protokolle, drei Authentifizierungsarten, exakte Host-Berechtigung und HTTP-Sicherheitsgrenze | abhängig vom konkreten Dienst | Vertrag getestet |
+| Individueller Endpunkt | drei Protokolle, drei Authentifizierungsarten, exakte HTTPS-Host-Berechtigung und Abweisung von Umleitungen | abhängig vom konkreten Dienst | Vertrag getestet |
 
 ## Vollständige manuelle Abnahme
 

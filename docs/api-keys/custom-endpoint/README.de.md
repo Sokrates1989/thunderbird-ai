@@ -137,7 +137,7 @@ synthetischen E-Mail fortfahren.
 
 1. **Thunderbird AI Assistant → Einstellungen** öffnen.
 2. Als **AI-Anbieter** `Individueller Endpunkt` wählen.
-3. Die Basis-URL als API-Wurzel eintragen. Das Add-on ergänzt je nach Protokoll
+3. Die direkte HTTPS-Basis-URL als API-Wurzel eintragen. Das Add-on ergänzt je nach Protokoll
    `/chat/completions`, `/responses` oder `/messages`.
 4. Protokoll und Authentifizierungsart passend zur Dokumentation des Dienstes
    auswählen.
@@ -147,24 +147,16 @@ synthetischen E-Mail fortfahren.
    auf den eingetragenen Host zeigen.
 7. **API-Verbindung testen** und anschließend **Speichern** wählen.
 
-Öffentliche Endpunkte und DNS-Hostnamen müssen HTTPS verwenden.
-Unverschlüsseltes HTTP wird nur für Literale in diesen lokal begrenzten
-Adressbereichen akzeptiert:
-
-- `localhost` und IPv4-Loopback `127.0.0.0/8`
-- private IPv4-Netze `10.0.0.0/8`, `172.16.0.0/12` und `192.168.0.0/16`
-- IPv6-Loopback `::1` und Unique-Local-Adressen `fc00::/7`
-
-Andere nicht öffentliche Bereiche, darunter Link-Local- und Shared-Address-
-Bereiche, werden über HTTP nicht akzeptiert. Statt eines lokalen Hostnamens muss
-die numerische private Adresse des Servers verwendet werden, weil das Add-on
-die Auflösung eines Hostnamens nicht sicher nachweisen kann. HTTP verschlüsselt
-weder E-Mail-Daten noch API-Zugangsdaten: Verwenden Sie es nur in einem
-vertrauenswürdigen Netzwerk und bevorzugen Sie HTTPS, sobald der Dienst es
-unterstützt.
+Für alle individuellen Endpunkte ist HTTPS erforderlich, auch für Loopback- und
+private Netzwerkadressen. Verwenden Sie ein von Thunderbird als vertrauenswürdig
+eingestuftes Zertifikat und die endgültige API-URL, damit die Anfrage ohne
+Umleitung verarbeitet werden kann. Bietet Ihr Dienst nur HTTP an, richten Sie
+TLS am Dienst oder einen HTTPS-Reverse-Proxy ein und aktualisieren Sie danach
+die URL in Thunderbird.
 
 ## Häufige Fehler
 
+- Bei einer Umleitung die direkte HTTPS-URL der API-Wurzel eintragen.
 - **404:** Die Basis-URL enthält wahrscheinlich bereits den vollständigen
   Operationspfad oder der Dienst verwendet einen anderen API-Pfad.
 - **401/403:** Authentifizierungsart, Schlüssel und Berechtigungen stimmen nicht

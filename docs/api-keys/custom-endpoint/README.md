@@ -128,7 +128,7 @@ select **Test API connection** in Thunderbird, approve only
 
 1. Open **Thunderbird AI Assistant → Settings**.
 2. Select `Custom endpoint` as **AI provider**.
-3. Enter the base URL as the API root. Depending on the protocol, the add-on
+3. Enter the direct HTTPS base URL as the API root. Depending on the protocol, the add-on
    appends `/chat/completions`, `/responses`, or `/messages`.
 4. Select the protocol and authentication mode documented by the service.
 5. Enter the key and task-specific model IDs. An endpoint without a key must
@@ -137,22 +137,15 @@ select **Test API connection** in Thunderbird, approve only
    host exactly.
 7. Select **Test API connection**, then **Save**.
 
-Public endpoints and DNS hostnames must use HTTPS. Plain HTTP is accepted only
-for literal addresses in these locally bounded ranges:
-
-- `localhost` and IPv4 loopback `127.0.0.0/8`;
-- IPv4 private-use networks `10.0.0.0/8`, `172.16.0.0/12`, and
-  `192.168.0.0/16`; and
-- IPv6 loopback `::1` and unique-local addresses `fc00::/7`.
-
-Other non-public ranges, including link-local and shared-address space, are not
-accepted over HTTP. Use the server's numeric private address rather than a local
-hostname, because the add-on cannot securely prove where a hostname resolves.
-HTTP does not encrypt email data or API credentials: use it only on a network
-you trust, and prefer HTTPS whenever the service supports it.
+HTTPS is required for all custom endpoints, including loopback and private
+network addresses. Use a certificate trusted by Thunderbird and the final API
+URL so the request can complete without a redirect. If your service only offers
+HTTP, enable TLS on the service or configure an HTTPS reverse proxy before
+updating the URL in Thunderbird.
 
 ## Common errors
 
+- **Redirect:** Enter the direct HTTPS URL of the API root.
 - **404:** The base URL may already include the complete operation path, or the
   service uses a different API path.
 - **401/403:** Authentication mode, key, or permissions do not match the
