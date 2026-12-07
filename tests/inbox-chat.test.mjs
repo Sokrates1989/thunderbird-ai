@@ -74,6 +74,7 @@ function panelFixture(search, extras = {}) {
             ...extras.search
         },
         browser: extras.browser,
+        confirm: extras.confirm,
         scrollTo: extras.scrollTo,
         scrollX: 0,
         scrollY: 123
@@ -83,7 +84,7 @@ function panelFixture(search, extras = {}) {
     }
     loadScript(context, 'common/utils/message.js');
     loadScript(context, 'common/utils/inbox-chat-protocol.js');
-    for (const script of ['InboxChatAnswers', 'InboxChatSources', 'DashboardInboxChat']) {
+    for (const script of ['InboxChatAnswers', 'InboxChatSources', 'InboxChatPreparation', 'DashboardInboxChat']) {
         loadScript(context, 'thunderbird-ai/components/global-dashboard/' + script + '.js');
     }
     context.I18n.language = 'de';
@@ -336,4 +337,39 @@ test('shows an off-screen result in a temporary dashboard card without changing 
     assert.equal(accounts.scrollTop, 35);
     assert.deepEqual([...f.manager.selectedMessageIds], [11]);
     assert.equal(f.active(), show);
+});
+
+test('preparation remains optional and shows the selected provider and count before analysis', async () => {
+    const confirmations = [];
+    const runs = [];
+    const mailbox = { ...withEvidence, total: 220, hinted: 2 };
+    const f = panelFixture(async () => mailbox, {
+        browser: { storage: { local: { get: async () => ({ aiProvider: 'custom' }) } } },
+        confirm: message => {
+            confirmations.push(message);
+            return confirmations.length === 2;
+        },
+        manager: {
+            selectedMessageIds: new Set([11]),
+            analysisController: {
+                createPlan(ids) { return { messageIds: Array.from(ids), selectedCount: ids.size }; },
+                async execute(plan) { runs.push(plan); }
+            }
+        }
+    });
+    f.nodes.Bubble.emit('click');
+    f.nodes.Input.value = 'PL-42';
+    await f.chat.submit();
+    assert.equal(f.nodes.PrepTip.hidden, false);
+    assert.match(f.nodes.PrepCoverage.textContent, /2 von 220/u);
+    assert.deepEqual(runs, []);
+    f.nodes.PrepAnalyze.emit('click');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(runs.length, 0);
+    assert.match(confirmations[0], /1 unbewertete E-Mails/u);
+    assert.match(confirmations[0], /Endpunkt/u);
+    f.nodes.PrepAnalyze.emit('click');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(runs[0].messageIds, [11]);
+    assert.equal(runs[0].expectedProvider, 'custom');
 });

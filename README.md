@@ -59,6 +59,18 @@ Each preview links to the original-resolution image.
   </tr>
 </table>
 
+## Release 3.13.0 scope
+
+Open **Inbox Chat** from the inbox dashboard to search across accounts,
+including read messages and results beyond the display limit. The chat
+can send up to five verified excerpts to your configured provider after
+you review them and choose **Send to AI**. Answers link to the original emails.
+
+Dashboard analysis can now save optional topic hints locally. Matching hints
+help find relevant results earlier and surface related wording. Local search
+works as soon as the add-on is installed. Use **Clear saved search hints** in
+Inbox Chat to remove the hints while preserving scores and corrections.
+
 ## Release 3.12.1 scope
 
 Settings loads the saved provider before enabling **Test API connection**.

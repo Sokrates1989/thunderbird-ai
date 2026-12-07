@@ -6,6 +6,7 @@ const DashboardInboxChat = class {
         this.run = null;
         this.answers = new InboxChatAnswers(this);
         this.sources = new InboxChatSources(this);
+        this.preparation = new InboxChatPreparation(this);
         this.bubbleHidden = false;
         this.formatDate = new Intl.DateTimeFormat(I18n.getLanguage(), { dateStyle: 'medium' });
         this.formatCount = new Intl.NumberFormat(I18n.getLanguage());
@@ -63,6 +64,11 @@ const DashboardInboxChat = class {
         }
         const storageChanges = globalThis.browser?.storage?.onChanged;
         const providerChanged = (changes, area) => {
+            const key = CONFIG.STORAGE_KEYS.DASHBOARD_AI_RESULTS;
+            if (area === 'local' && Object.hasOwn(changes, key)) {
+                this.hintRecords = DashboardAIService.normalizeResults(changes[key]?.newValue);
+                this.preparation.showCoverage(null);
+            }
             if (InboxChatProtocol.providerChanged(changes, area)) {
                 this.reset({ focusInput: false });
                 this.setStatus(I18n.t('inboxChatProviderChanged'), true);
@@ -73,6 +79,7 @@ const DashboardInboxChat = class {
             storageChanges?.removeListener(providerChanged);
             this.reset({ focusInput: false });
         });
+        this.preparation.initialize();
         this.syncControls();
     }
 
@@ -105,6 +112,7 @@ const DashboardInboxChat = class {
         const expanded = String(!Panel.hidden);
         Bubble.setAttribute('aria-expanded', expanded);
         Entry.setAttribute('aria-expanded', expanded);
+        this.preparation.refresh();
     }
 
     /** Mark work as discarded before aborting so completed reads cannot repopulate the transcript. */
@@ -117,6 +125,7 @@ const DashboardInboxChat = class {
         this.sources.clear();
         this.followUpTurn = null;
         this.activeScopeKey = null;
+        this.preparation.showCoverage(null);
         this.turns = [];
         this.elements.Turns.replaceChildren();
         this.setStatus('');
@@ -205,7 +214,7 @@ const DashboardInboxChat = class {
             const options = {
                 question, scope, selectedIds,
                 filters: this.manager.searchFilters(),
-                aiResults: this.manager.aiResults,
+                aiResults: this.hintRecords || this.manager.aiResults,
                 signal: run.controller.signal,
                 onProgress: coverage => {
                     run.coverage = coverage;
@@ -297,6 +306,9 @@ const DashboardInboxChat = class {
         this.appendPage(turn, coverage.results, 0);
         if (!stopped) {
             this.answers.offer(turn, coverage.results);
+            if (!turn.previousQuestion) {
+                this.preparation.showCoverage(coverage);
+            }
         }
     }
 

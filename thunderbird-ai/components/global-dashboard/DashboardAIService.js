@@ -1,9 +1,10 @@
 /**
  * Connects the global dashboard to shared background AI workflows and stores
- * only bounded score metadata locally. Email bodies remain background-owned.
+ * bounded score and search metadata locally. Full email bodies remain background-owned.
  */
 const DashboardAIService = {
     MAX_STORED_RESULTS: 1000,
+    mutation: Promise.resolve(),
 
     /** Restore and validate locally persisted score metadata. */
     async loadResults() {
@@ -14,24 +15,50 @@ const DashboardAIService = {
     /** Merge successful scores while optionally protecting every existing record. */
     async saveResults(existingResults, newResults, model, options = {}) {
         const analyzedAt = new Date().toISOString();
-        const merged = { ...this.normalizeResults(existingResults) };
-        for (const result of newResults) {
-            const normalized = this.normalizeResult({ ...result, model, analyzedAt });
-            const storageKey = result.storageKey;
-            const protectedResult = options.preserveExisting === true && merged[storageKey];
-            if (normalized && storageKey && !protectedResult) {
-                merged[storageKey] = normalized;
+        return this.editResults(existingResults, merged => {
+            for (const result of newResults) {
+                const normalized = this.normalizeResult({ ...result, model, analyzedAt });
+                const storageKey = result.storageKey;
+                const previous = merged[storageKey];
+                if (normalized && storageKey && !(options.preserveExisting === true && previous)) {
+                    if (!normalized.searchHint && previous?.searchHint) {
+                        normalized.searchHint = previous.searchHint;
+                    }
+                    merged[storageKey] = normalized;
+                }
             }
-        }
-        const bounded = Object.fromEntries(
-            Object.entries(merged)
+            return Object.fromEntries(Object.entries(merged)
                 .sort((left, right) => right[1].analyzedAt.localeCompare(left[1].analyzedAt))
-                .slice(0, this.MAX_STORED_RESULTS)
-        );
-        await browser.storage.local.set({
-            [CONFIG.STORAGE_KEYS.DASHBOARD_AI_RESULTS]: bounded
+                .slice(0, this.MAX_STORED_RESULTS));
         });
-        return bounded;
+    },
+
+    /** Serialize cache changes so a stale dashboard cannot put cleared hints back. */
+    async editResults(fallback, update) {
+        const key = CONFIG.STORAGE_KEYS.DASHBOARD_AI_RESULTS;
+        const write = async () => {
+            const stored = await browser.storage.local.get(key);
+            const current = this.normalizeResults(Object.hasOwn(stored, key) ? stored[key] : fallback);
+            const next = update(current);
+            await browser.storage.local.set({ [key]: next });
+            return next;
+        };
+        if (globalThis.navigator?.locks) {
+            return navigator.locks.request(key, write);
+        }
+        const pending = this.mutation.then(write, write);
+        this.mutation = pending.then(() => undefined, () => undefined);
+        return pending;
+    },
+
+    /** Remove optional hint text while keeping the score and correction history. */
+    clearSearchHints() {
+        return this.editResults({}, results => {
+            for (const result of Object.values(results)) {
+                delete result.searchHint;
+            }
+            return results;
+        });
     },
 
     /** Split the current selection into messages to analyze and persisted scores to skip. */
@@ -65,7 +92,7 @@ const DashboardAIService = {
         if (!plan?.messageIds?.length) {
             return null;
         }
-        return this.analyze(plan.messageIds);
+        return this.analyze(plan.messageIds, plan.expectedProvider);
     },
 
     /** Attach matching stored scores to Thunderbird header objects. */
@@ -98,10 +125,11 @@ const DashboardAIService = {
     },
 
     /** Request the shared background coordinator to analyze selected messages. */
-    async analyze(messageIds) {
+    async analyze(messageIds, expectedProvider) {
         const response = await this.sendRequest({
             action: CONFIG.ACTIONS.DASHBOARD_BULK_TRIAGE,
-            messageIds
+            messageIds,
+            ...(expectedProvider ? { expectedProvider } : {})
         }, 'dashboardAnalysisFailed');
         if (!response?.success) {
             throw this.presentationError(response?.error || I18n.t('dashboardAnalysisFailed'));
@@ -170,9 +198,14 @@ const DashboardAIService = {
         if (!normalized) {
             throw new Error(I18n.t('dashboardFeedbackInvalid'));
         }
-        const merged = { ...this.normalizeResults(existingResults), [storageKey]: normalized };
-        await browser.storage.local.set({ [CONFIG.STORAGE_KEYS.DASHBOARD_AI_RESULTS]: merged });
-        return merged;
+        return this.editResults(existingResults, merged => {
+            const searchHint = merged[storageKey]?.searchHint;
+            if (searchHint) {
+                normalized.searchHint = searchHint;
+            }
+            merged[storageKey] = normalized;
+            return merged;
+        });
     },
 
     /** Open the existing single-message workspace in its requested AI mode. */
@@ -207,6 +240,7 @@ const DashboardAIService = {
             || !/^\d{4}-\d{2}-\d{2}T/u.test(analyzedAt)) {
             return null;
         }
+        const searchHint = result.searchHint ? DashboardSearchHints.normalize(result.searchHint) : null;
         return {
             importanceScore,
             spamScore,
@@ -215,7 +249,8 @@ const DashboardAIService = {
             model: typeof result.model === 'string' ? result.model : null,
             corrected: result?.corrected === true,
             correctedAt: typeof result?.correctedAt === 'string' ? result.correctedAt : null,
-            reasons: this.normalizeReasons(result?.reasons)
+            reasons: this.normalizeReasons(result?.reasons),
+            ...(searchHint ? { searchHint } : {})
         };
     },
 

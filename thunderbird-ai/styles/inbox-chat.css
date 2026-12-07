@@ -200,6 +200,17 @@
     display: none;
 }
 
+.inbox-chat-preparation {
+    margin-block: 10px;
+    padding: 8px;
+    border: 1px solid color-mix(in srgb, CanvasText 20%, Canvas);
+    border-radius: 6px;
+}
+
+.inbox-chat-preparation button {
+    margin-block: 2px;
+}
+
 .inbox-chat-answer-text,
 .inbox-chat-mail-preview {
     white-space: pre-wrap;

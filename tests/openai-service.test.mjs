@@ -40,6 +40,7 @@ function loadOpenAIService({
     loadScript(context, 'thunderbird-ai/config/locale-en.js');
     loadScript(context, 'thunderbird-ai/config/constants.js');
     loadScript(context, 'common/utils/ai-provider.js');
+    loadScript(context, 'common/utils/dashboard-search-hints.js');
     loadScript(context, 'common/utils/retry.js');
     context.RetryService.wait = async delayMs => retryDelays.push(delayMs);
     const configuredTaskModels = taskModels === undefined
@@ -79,6 +80,40 @@ function successfulResponse(content = 'Ergebnis', usage = null) {
         })
     };
 }
+
+test('bulk analysis accepts optional, bounded hints independently of the scores', async () => {
+    const anchor = 'The carrier supplement is part of the October statement.';
+    const scores = { importanceScore: 60, spamScore: 10, riskScore: 0 };
+    const { service, requests } = loadOpenAIService({
+        responseText: JSON.stringify([
+            { ...scores, index: 0, searchHint: { topic: 'Freight surcharge', keywords: ['Shipping', 'shipping'], anchor } },
+            { ...scores, index: 1, searchHint: { topic: 'X'.repeat(140), keywords: ['Invoice', true], anchor } },
+            { ...scores, index: 2, searchHint: { topic: {}, keywords: [null] } },
+            { ...scores, index: 3 }
+        ])
+    });
+    const { scores: result } = await service.analyzeBulkTriage([
+        { id: 1, content: anchor }, { id: 2, content: 'Different message' }, { id: 3 }, { id: 4 }
+    ]);
+    assert.equal(requests.length, 1);
+    assert.match(requests[0].instructions, /searchHint/u);
+    assert.equal(requests[0].max_output_tokens, 2200);
+    assert.equal(result[0].searchHint.anchor, anchor);
+    assert.deepEqual(Array.from(result[0].searchHint.keywords), ['shipping']);
+    assert.equal(result[1].searchHint.anchor, undefined);
+    assert.equal(result[1].searchHint.topic, '');
+    assert.deepEqual(Array.from(result[1].searchHint.keywords), ['invoice']);
+    assert.equal(result[2].searchHint, undefined);
+    assert.equal(result[3].searchHint, undefined);
+    assert.ok(result.every(row => row.importanceScore === 60));
+});
+
+test('reviewed analysis refuses a different provider before making a request', async () => {
+    const { service, requests } = loadOpenAIService();
+    await assert.rejects(service.analyzeBulkTriage([{ id: 1 }], [], { expectedProvider: 'custom' }),
+        /AI-Anbieter wurde geändert/u);
+    assert.equal(requests.length, 0);
+});
 
 test('task defaults use Sol for summaries and Luna for classification', async () => {
     const { service, requests } = loadOpenAIService();

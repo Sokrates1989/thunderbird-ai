@@ -146,7 +146,15 @@ const OpenAIService = {
     },
 
     /** Classify several messages in bounded Luna batches and retain successful partial batches. */
-    async analyzeBulkTriage(messages, feedbackExamples = []) {
+    async analyzeBulkTriage(messages, feedbackExamples = [], { expectedProvider } = {}) {
+        const overrides = {};
+        if (expectedProvider) {
+            const { configuration } = await this.getSettings({ migrate: false });
+            if (configuration.provider !== expectedProvider) {
+                throw this.createRequestError('inboxChatAnalysisProviderChanged');
+            }
+            overrides.configuration = configuration;
+        }
         const batches = [];
         for (let index = 0; index < messages.length; index += CONFIG.AI.BULK_TRIAGE_BATCH_SIZE) {
             batches.push(messages.slice(index, index + CONFIG.AI.BULK_TRIAGE_BATCH_SIZE));
@@ -160,7 +168,7 @@ const OpenAIService = {
                 nextBatch += 1;
                 const batch = batches[batchIndex];
                 try {
-                    results[batchIndex] = await this.analyzeBulkTriageBatch(batch, feedbackExamples);
+                    results[batchIndex] = await this.analyzeBulkTriageBatch(batch, feedbackExamples, overrides);
                 } catch (error) {
                     failures.push({ batchIndex, count: batch.length, error });
                 }
@@ -184,7 +192,7 @@ const OpenAIService = {
     },
 
     /** Request one strict importance, spam, and risk score set per message. */
-    async analyzeBulkTriageBatch(messages, feedbackExamples = []) {
+    async analyzeBulkTriageBatch(messages, feedbackExamples = [], overrides = {}) {
         const messageInput = messages.map((message, index) => [
             `<bulk-email index="${index}">`,
             this.formatEmailContext(message, CONFIG.AI.BULK_TRIAGE_EMAIL_CHARACTERS),
@@ -192,10 +200,13 @@ const OpenAIService = {
         ].join('\n')).join('\n\n');
         const feedbackInput = this.formatBulkFeedbackExamples(feedbackExamples);
         const response = await this.request('bulkTriage', {
-            instructions: this.baseInstructions(I18n.t('bulkTriagePrompt')),
+            instructions: this.baseInstructions([
+                I18n.t('bulkTriagePrompt'),
+                I18n.t('dashboardSearchHintPrompt')
+            ].join('\n')),
             input: [feedbackInput, messageInput].filter(Boolean).join('\n\n')
-        });
-        const scores = this.parseBulkTriageScores(response.content, messages);
+        }, overrides);
+        const scores = this.parseBulkTriageScores(response.content, messages, { searchHints: true });
         this.applySpamPrecheckMinimum(scores, messages, feedbackExamples);
         scores.model = response.model;
         scores.apiCalls = 1 + response.retryCount;
@@ -246,7 +257,7 @@ const OpenAIService = {
     },
 
     /** Validate untrusted model output and map its local indices back to Thunderbird IDs. */
-    parseBulkTriageScores(content, messages) {
+    parseBulkTriageScores(content, messages, { searchHints = false } = {}) {
         const normalized = String(content || '').trim()
             .replace(/^```(?:json)?\s*/iu, '')
             .replace(/\s*```$/u, '');
@@ -268,7 +279,16 @@ const OpenAIService = {
             if (!row || importanceScore === null || spamScore === null || riskScore === null) {
                 throw new Error(I18n.t('bulkTriageInvalidResponse'));
             }
-            return { messageId: message.id, importanceScore, spamScore, riskScore };
+            const result = { messageId: message.id, importanceScore, spamScore, riskScore };
+            if (searchHints && row.searchHint) {
+                const searchHint = DashboardSearchHints.fromAnalysis(
+                    row.searchHint, String(message.content || '').slice(0, CONFIG.AI.BULK_TRIAGE_EMAIL_CHARACTERS)
+                );
+                if (searchHint) {
+                    result.searchHint = searchHint;
+                }
+            }
+            return result;
         });
     },
 

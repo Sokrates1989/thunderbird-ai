@@ -280,7 +280,7 @@ class ThunderbirdAI {
                 case CONFIG.ACTIONS.SCORE_MESSAGE:
                     return this.scoreSingleMessage(request.messageId);
                 case CONFIG.ACTIONS.DASHBOARD_BULK_TRIAGE:
-                    return this.analyzeDashboardMessages(request.messageIds || []);
+                    return this.analyzeDashboardMessages(request.messageIds || [], request.expectedProvider);
                 case CONFIG.ACTIONS.DASHBOARD_SAVE_FEEDBACK:
                     return this.saveDashboardScoreFeedback(request);
                 case CONFIG.ACTIONS.DASHBOARD_TRASH_MESSAGES:
@@ -413,12 +413,15 @@ class ThunderbirdAI {
             await StorageManager.updateStatistics('api', this.apiAttemptCount(result));
         }
         const response = this.successResult(task, result, messageId);
-        await this.rememberSingleMailResult(messageId, response.data);
+        const summarySource = task === 'summarize' && message.folderId && MessageService.messageIdentity
+            ? { identity: MessageService.messageIdentity(message), folderId: message.folderId }
+            : null;
+        await this.rememberSingleMailResult(messageId, response.data, 'standard', summarySource);
         return response;
     }
 
     /** Load selected messages once and return configured-model importance, spam, and risk scores. */
-    async analyzeDashboardMessages(messageIds) {
+    async analyzeDashboardMessages(messageIds, expectedProvider) {
         const uniqueIds = [...new Set(messageIds)]
             .filter(messageId => messageId !== undefined && messageId !== null);
         if (!uniqueIds.length) {
@@ -429,7 +432,7 @@ class ThunderbirdAI {
         );
         const messages = await SpamPrecheckService.enrichMessages(loadedMessages);
         const feedbackExamples = await DashboardTrainingService.relevantExamples(messages);
-        const analysis = await OpenAIService.analyzeBulkTriage(messages, feedbackExamples);
+        const analysis = await OpenAIService.analyzeBulkTriage(messages, feedbackExamples, { expectedProvider });
         await StorageManager.updateStatistics('email', analysis.scores.length);
         if (analysis.apiCalls) {
             await StorageManager.updateStatistics('api', analysis.apiCalls);
@@ -630,9 +633,9 @@ class ThunderbirdAI {
     }
 
     /** Retain one completed result without turning a storage failure into a lost AI response. */
-    async rememberSingleMailResult(messageId, result, kind = 'standard') {
+    async rememberSingleMailResult(messageId, result, kind = 'standard', summarySource = null) {
         try {
-            await globalThis.SingleMailSessionService.rememberResult(messageId, result, kind);
+            await globalThis.SingleMailSessionService.rememberResult(messageId, result, kind, summarySource);
         } catch (error) {
             console.warn('The AI result could not be retained for this Thunderbird session.', error);
         }

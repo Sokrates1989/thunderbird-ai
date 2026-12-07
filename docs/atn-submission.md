@@ -3,7 +3,7 @@
 > [Deutsche Version](atn-submission.de.md)
 
 This document contains copy-ready listing and reviewer information for the
-current submission of AI Mail Assistant for Thunderbird 3.12.1. Keep the
+current submission of AI Mail Assistant for Thunderbird 3.13.0. Keep the
 listing synchronized with `PRIVACY.md` whenever providers or data categories
 change.
 
@@ -17,7 +17,7 @@ Official references:
 
 - Name: `AI Mail Assistant for Thunderbird`
 - Extension ID: `thunderbird-ai@felicitas-wisdom.com`
-- Version: `3.12.1`
+- Version: `3.13.0`
 - Minimum Thunderbird: `128.0`
 - Recommended primary category: `Message and News Reading`
 - Recommended secondary category, if available: `Message Composition`
@@ -133,15 +133,15 @@ advertised platform.
    macOS installers are outside the ATN submission and must not be uploaded.
 3. Sign in to the Thunderbird Add-ons Developer Hub, open **My Add-ons → AI Mail
    Assistant → Upload New Version**, and upload
-   `artifacts/thunderbird-ai-3.12.1.xpi`.
-4. Add the copy-ready 3.12.1 version notes below. Existing listing identity,
+   `artifacts/thunderbird-ai-3.13.0.xpi`.
+4. Add the copy-ready 3.13.0 version notes below. Existing listing identity,
    categories, license, screenshots, and privacy text need changes only when the
    corresponding product behavior or disclosure changed.
 5. Review the synthetic-data screenshots and replace only outdated views. Never
    expose account addresses, message content, or provider credentials.
 6. Answer **Yes** to the source-code question because the build flattens two
    source trees into the XPI. Attach
-   `artifacts/thunderbird-ai-3.12.1-atn-source.zip` and the build instructions
+   `artifacts/thunderbird-ai-3.13.0-atn-source.zip` and the build instructions
    from `ATN_SOURCE_BUILD.md`; the source itself remains readable and contains
    no minified or bundled third-party code.
 7. Put the functional test notes below and a temporary low-limit reviewer API
@@ -152,10 +152,15 @@ advertised platform.
 9. After approval, install once from the public listing in a clean profile,
    verify update identity and core actions, then revoke the temporary key.
 
-## Version 3.12.1 notes
+## Version 3.13.0 notes
 
-The API connection test becomes available once Settings has loaded. A
-successful test saves the provider configuration used for the request.
+Inbox Chat searches across accounts, including read emails and messages beyond
+the dashboard display limit. Users can review and approve an AI answer from
+up to five verified excerpts. Answers link to their source emails.
+
+Explicit dashboard analysis can save searchable topic hints in the local
+profile. Search works with no prior analysis. Users can clear the hints from
+Inbox Chat while keeping their scores and corrections.
 
 The store build uses direct HTTPS for custom AI endpoints and rejects redirects.
 The source also supports an explicitly selected self-distributed `-local-ai`
@@ -187,9 +192,9 @@ store manifest and store builder omit this permission.
 
 ## Validator warning classification
 
-The Thunderbird Add-ons upload currently reports 57 reviewed compatibility
-warnings: seven `MANIFEST_PERMISSIONS` warnings for Thunderbird-only
-permissions and 50 `UNSUPPORTED_API` warnings for Thunderbird MailExtension
+The pinned local linter reports 60 reviewed compatibility warnings for this
+build, including seven `MANIFEST_PERMISSIONS` warnings for Thunderbird-only
+permissions and 53 `UNSUPPORTED_API` warnings for Thunderbird MailExtension
 APIs. These calls and permissions provide the documented mail, account,
 compose, folder, message-display, and external-browser behavior; removing or
 hiding them would break functionality or make the source harder to review.
@@ -210,18 +215,18 @@ errors, notices, unsafe-code findings, unreviewed warnings, changed warning
 counts, or mismatched package identity. The generic local Firefox linter emits
 one additional Firefox-only `MISSING_DATA_COLLECTION_PERMISSIONS` warning that
 the Thunderbird Add-ons report does not currently include; the guard reports
-that warning separately so it cannot be confused with the 57 ATN findings.
+that warning separately from the 60 reviewed compatibility findings.
 
 ## Reviewer notes
 
-1. Upload `artifacts/thunderbird-ai-3.12.1.xpi` as the listed extension update.
-2. Attach `artifacts/thunderbird-ai-3.12.1-atn-source.zip` as source code.
+1. Upload `artifacts/thunderbird-ai-3.13.0.xpi` as the listed extension update.
+2. Attach `artifacts/thunderbird-ai-3.13.0-atn-source.zip` as source code.
 3. The source archive contains `ATN_SOURCE_BUILD.md` with a no-network XPI build.
 4. Test on Thunderbird 128 or newer with a synthetic email account and synthetic
    messages only.
 5. Open Settings and verify the provider choices. OpenAI must be selected by
-   default. Enter the temporary OpenAI reviewer key supplied privately in the
-   reviewer-only technical-details/Whiteboard field, choose a model, and run
+   default. Configure the approved reviewer endpoint with the access details
+   supplied privately in the reviewer-only technical-details/Whiteboard field. Run
    the API test. Switching providers must not expose one provider's key in
    another provider's configuration.
 6. Open a synthetic message, click the message-toolbar action, and test summary,
@@ -235,11 +240,20 @@ that warning separately so it cannot be confused with the 57 ATN findings.
 9. The validator warnings are the reviewed Firefox-compatibility findings
    described above; the local ATN guard rejects any finding outside that exact
    baseline.
+10. In Inbox Chat, find a body-only reference in older read mail with the
+    dashboard limit set to a lower number than the inbox count. Search works
+    before analysis. Choose **Get an AI answer**, review the sources and select
+    **Send to AI**. Open a citation to verify the source.
+11. Analyze a selected synthetic email with the controlled provider. Verify
+    its hint is counted on the next search and that **Clear saved search
+    hints** preserves its score. Use a provider response with an optional
+    `searchHint` as described in the manual checklist.
 
 Never place a real or long-lived API key in this repository, the source archive,
-the public listing, screenshots, or ordinary reviewer notes. Create a temporary
-low-limit OpenAI project key immediately before review, provide it only through
-the reviewer-only field, and revoke it when review ends.
+the public listing, screenshots, or ordinary reviewer notes. If the test
+endpoint needs authentication, issue a temporary credential for an endpoint
+you control or a provider that allows reviewer access. Share it only in the
+reviewer-only field and revoke it when review ends.
 
 ## Screenshot checklist
 

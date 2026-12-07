@@ -22,6 +22,9 @@ const InboxChatSources = class {
 
         const open = this.action('inboxChatOpen', () => InboxSearchService.open(hit));
         card.append(open);
+        if (hit.related) {
+            card.append(chat.element('p', 'inbox-chat-related', I18n.t('inboxChatRelated')));
+        }
         const actions = chat.element('div', 'inbox-chat-source-actions');
         const feedback = chat.element('p', 'inbox-chat-source-status');
         feedback.setAttribute('role', 'status');

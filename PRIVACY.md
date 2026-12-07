@@ -36,6 +36,16 @@ messages from the configured mail server. The add-on keeps the Inbox Chat
 conversation in the open dashboard and discards it when the dashboard closes.
 Inbox Chat's local search does not transmit mail or search terms to an AI provider.
 
+An explicitly started dashboard analysis may return a short topic, up to six
+keywords and a verified excerpt of up to 100 characters. The add-on keeps
+these optional search hints with the existing score in the local profile,
+within the shared limit of 1,000 records. Generated topics and keywords stay
+local. A hint can help locate an original excerpt for an AI answer, which
+requires the usual approval and source check. **Clear saved search hints**
+in Inbox Chat removes the saved hints while keeping scores and
+corrections. Recent, identifiable single-email summaries can help order local
+searches during the current Thunderbird session.
+
 Settings, AI results, usage estimates, dashboard scores, and explicitly saved correction references are stored in the local Thunderbird profile. Correction references may contain a bounded email excerpt and attachment names. Dashboard previews and searches for similar messages operate locally. The settings page provides controls to inspect or remove stored correction references and related local data.
 
 The add-on does not sell personal data, display advertising, or upload email automatically. Native installers copy the add-on into existing Thunderbird profiles but do not transmit profile contents.

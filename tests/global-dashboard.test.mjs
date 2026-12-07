@@ -191,7 +191,7 @@ function loadDashboardAIService(options = {}) {
             },
             storage: {
                 local: {
-                    get: async key => ({ [key]: storageState[key] }),
+                    get: async key => Object.hasOwn(storageState, key) ? { [key]: storageState[key] } : {},
                     set: async values => Object.assign(storageState, values)
                 }
             },
@@ -212,6 +212,7 @@ function loadDashboardAIService(options = {}) {
     loadScript(context, 'common/utils/retry.js');
     context.RetryService.wait = async () => {};
     loadScript(context, 'common/utils/message.js');
+    loadScript(context, 'common/utils/dashboard-search-hints.js');
     loadScript(context, 'thunderbird-ai/components/shared/SingleMailWorkspaceService.js');
     loadScript(context, 'thunderbird-ai/components/global-dashboard/DashboardAIService.js');
     return { context, openedTabs, sentMessages, service: context.DashboardAIService, storageState };
@@ -1449,6 +1450,36 @@ test('ordinary bulk scoring skips persisted results and protects them from repla
     assert.equal(replacedResults[storageKey].importanceScore, 10);
     assert.equal(replacedResults[storageKey].riskScore, 65);
     assert.equal(replacedResults[storageKey].corrected, false);
+});
+
+test('hint eviction, score correction and clearing preserve the newest scores without restoring stale hints', async () => {
+    const { service, context, storageState } = loadDashboardAIService();
+    const key = context.CONFIG.STORAGE_KEYS.DASHBOARD_AI_RESULTS;
+    const hint = { topic: 'Shipping fees', keywords: ['freight'], anchor: 'The freight surcharge appears on the invoice.' };
+    const account = { accountId: 'work' };
+    const message = { id: 33, headerMessageId: 'shipping@example.test' };
+    const storageKey = service.messageKey(account, message);
+    const old = { importanceScore: 60, spamScore: 10, riskScore: 5, analyzedAt: '2025-01-01T00:00:00.000Z' };
+    storageState[key] = Object.fromEntries(Array.from({ length: 1000 }, (_, i) => [
+        'legacy-' + i, { ...old, ...(i === 999 ? { searchHint: hint } : {}) }
+    ]));
+    const saved = await service.saveResults({}, [{ ...old, storageKey, searchHint: hint }], 'test-model');
+    assert.equal(Object.keys(saved).length, 1000);
+    assert.equal(saved['legacy-999'], undefined);
+    assert.equal(saved[storageKey].searchHint.anchor, hint.anchor);
+    const corrected = await service.saveCorrection(saved, account, message, {
+        importanceScore: 80, spamScore: 3, riskScore: 5, correctedAt: '2026-12-07T01:00:00.000Z'
+    });
+    assert.equal(corrected[storageKey].searchHint.topic, hint.topic);
+    assert.equal(corrected[storageKey].importanceScore, 80);
+
+    await service.clearSearchHints();
+    const afterAnotherSave = await service.saveResults(corrected,
+        [{ ...old, storageKey: 'legacy-0', searchHint: { topic: false } }], 'test-model');
+    assert.equal(afterAnotherSave[storageKey].corrected, true);
+    assert.equal(afterAnotherSave[storageKey].importanceScore, 80);
+    assert.equal(afterAnotherSave[storageKey].searchHint, undefined);
+    assert.equal(afterAnotherSave['legacy-0'].searchHint, undefined);
 });
 
 test('only the limited visible slice requests content previews', async () => {

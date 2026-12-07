@@ -62,6 +62,20 @@ Jede Vorschau öffnet beim Anklicken das Bild in seiner Originalauflösung.
   </tr>
 </table>
 
+## Umfang von Release 3.13.0
+
+Öffne den **Posteingangs-Chat** in der Posteingangsübersicht, um über alle
+Konten hinweg zu suchen. Die Suche findet auch gelesene E-Mails und Treffer
+jenseits des Anzeigelimits. Nach Prüfung und **An AI senden** kann der Chat bis
+zu fünf geprüfte Auszüge an den eingerichteten Anbieter senden. Antworten
+verweisen auf die Originalnachrichten.
+
+Die Analyse in der Übersicht kann jetzt optionale Themenhinweise lokal
+speichern. Passende Hinweise helfen, Treffer früher und ähnliche
+Formulierungen zu finden. Die lokale Suche funktioniert direkt nach der
+Installation. **Gespeicherte Suchhinweise löschen** entfernt die Hinweise.
+Bewertungen und Korrekturen bleiben dabei erhalten.
+
 ## Umfang von Release 3.12.1
 
 Die Einstellungen laden den gespeicherten Anbieter, bevor **API-Verbindung
@@ -404,7 +418,7 @@ nichts.
 
 44. Mindestens eine Dashboard-Nachricht auswählen und so scrollen, dass weder die obere noch die untere Sammelaktionsleiste sichtbar ist. Rechts muss ein schwebender Stapel mit Auswahlanzahl sowie denselben fünf Symbolen, Farben und Aktionen für **Unbewertete Auswahl analysieren**, **Auswahl neu bewerten**, **Ausgewählte als gelesen markieren**, **Ausgewählte archivieren** und **Ausgewählte löschen** erscheinen. Hover und Tastaturfokus müssen den lokalisierten Aktionsnamen zeigen. Sobald eine vollständige Sammelaktionsleiste sichtbar wird oder die Auswahl leer ist, muss der Stapel verschwinden; während einer laufenden Aktion müssen seine Schaltflächen deaktiviert sein.
 
-Im Einzelmail-Popup wird die aktive Add-on-Version unter dem Betreff angezeigt. Nach einem Update muss dort **Version 3.12.1** stehen. Das Dashboard verwendet standardmäßig den Ungelesen-Status als Kandidatenfilter; **Gelesene Nachrichten einbeziehen** erweitert den Posteingangsbestand nur für die aktuelle Thunderbird-Sitzung. Für die im Dashboard ausgewerteten Nachrichten bleiben die AI-Scores lokal gespeichert und erlauben den Filter **Nur nicht analysierte**; Nachrichten, die außerhalb des Dashboards analysiert wurden, erhalten dadurch jedoch keine Dashboard-Markierung.
+Im Einzelmail-Popup wird die aktive Add-on-Version unter dem Betreff angezeigt. Nach dem Update muss dort **Version 3.13.0** stehen. Das Dashboard zeigt standardmäßig ungelesene Nachrichten. **Gelesene Nachrichten einbeziehen** erweitert die Ansicht für die aktuelle Thunderbird-Sitzung. Die lokal gespeicherten Bewertungen der Dashboard-Analyse erlauben den Filter **Nur nicht analysierte**. Außerhalb der Übersicht analysierte Nachrichten erhalten dadurch keine Dashboard-Markierung.
 
 Die Einstellungen enthalten eine **Support- und Speicherdiagnose**. Sie zeigt Hintergrundstart, Abhängigkeitsstatus, Laufzeiten und eine inhaltsfreie Prüfung lokaler Einstellungsdaten. API-Schlüssel werden ausschließlich als „vorhanden/nicht vorhanden“ gemeldet. Kann der Hintergrunddienst nicht starten, werden vorhandene Einstellungen lokal und schreibgeschützt dargestellt; Speichern und Zurücksetzen bleiben bis zu einem erfolgreichen Start deaktiviert.
 

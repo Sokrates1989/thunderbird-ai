@@ -33,6 +33,31 @@ Thunderbird behavior that mocks cannot prove.
    display cap. **Back to overview** should restore scroll position and
    preserve filters, limits and selection. Use **Ask a follow-up** to work
    from the cited sources. Switch scope and verify a new conversation starts.
+8. Search with no saved analysis. The search should finish and offer optional
+   preparation. Select an email in the dashboard and request analysis from the
+   chat. Confirm the provider and count, then check that a returned hint is
+   counted after repeating the search. Use the existing **Re-score selection**
+   confirmation for a message that already has only scores.
+9. Search for a reference that appears only in unanalysed mail and for wording
+   that appears in a saved hint. Exact matches must still appear. A related
+   match should show a verified excerpt of the original email. Choose **Clear
+   saved search hints** and verify stored scores and corrections are kept.
+
+For a mock model, put “The carrier supplement was added to the statement.” in
+a synthetic email. Return the three ordinary scores and this optional field
+in the bulk analysis response. Search for “freight surcharge” afterward.
+
+```json
+{
+  "topic": "Freight surcharge on the statement",
+  "keywords": ["freight surcharge", "shipping fees"],
+  "anchor": "The carrier supplement was added to the statement."
+}
+```
+
+Put this object in the response row's `searchHint` field. Search should label
+the result as related and show the original anchor. Repeat with a fabricated
+anchor and verify it does not create a related result.
 
 ## Dashboard loading and views
 
@@ -231,7 +256,7 @@ Thunderbird behavior that mocks cannot prove.
     soon as either complete bar is visible or the selection becomes empty; its
     buttons must remain visible but disabled while an action is running.
 
-The single-message popup must show version 3.12.1. The dashboard uses unread
+The single-message popup must show version 3.13.0. The dashboard uses unread
 status as its default candidate filter; **Include read messages** broadens that
 scope only for the current Thunderbird session. Analysis performed outside the
 dashboard does not automatically create a dashboard score record.

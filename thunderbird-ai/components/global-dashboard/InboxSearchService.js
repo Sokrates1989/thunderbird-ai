@@ -37,7 +37,8 @@ const InboxSearchService = {
         };
         return {
             phrases: phrases.slice(0, 8).map(compile),
-            terms: [...new Set([...terms, ...fallback])].slice(0, 24).map(compile)
+            terms: [...new Set([...terms, ...fallback])].slice(0, 24).map(compile),
+            identifiers: terms.filter(word => /[\d@]/u.test(word)).slice(0, 24).map(compile)
         };
     },
 
@@ -88,21 +89,23 @@ const InboxSearchService = {
             formatDate: new Intl.DateTimeFormat(I18n.getLanguage())
         };
         const results = [];
-        const coverage = { total: 0, checked: 0, unavailable: 0, failedAccounts: 0, matches: 0 };
+        const coverage = { total: 0, checked: 0, unavailable: 0, failedAccounts: 0, matches: 0, hinted: 0 };
         const snapshot = () => ({ ...coverage, results: results.slice() });
         if (!query.phrases.length && !query.terms.length) {
             return { ...snapshot(), emptyQuery: true };
         }
         const { messages, failedAccounts } = await this.candidates(options);
+        const ordered = await this.prioritize(messages, options.aiResults, query);
         signal.throwIfAborted();
         coverage.total = messages.length;
         coverage.failedAccounts = failedAccounts;
+        coverage.hinted = ordered.filter(candidate => candidate.hasHint).length;
         onProgress(snapshot());
 
         let next = 0;
         const worker = async () => {
             while (!signal.aborted && next < messages.length) {
-                const { message, account } = messages[next++];
+                const { message, account, hint, hintMatches } = ordered[next++];
                 const { body, timedOut } = await this.readBody(message, account, signal);
                 if (signal.aborted) {
                     return;
@@ -111,12 +114,12 @@ const InboxSearchService = {
                 if (!body) {
                     coverage.unavailable += 1;
                 }
-                const hit = this.rank(query, message, account, body);
+                const hit = this.rank(query, message, account, body, hint, hintMatches);
                 if (hit) {
                     coverage.matches += 1;
                     this.keepResult(results, hit);
                 }
-                if (coverage.checked % 20 === 0 || (hit && coverage.matches === 1)) {
+                if (coverage.checked % 20 === 0 || (hit && results[0] === hit)) {
                     onProgress(snapshot());
                 }
                 if (timedOut) {
@@ -126,6 +129,28 @@ const InboxSearchService = {
         };
         await Promise.all(Array.from({ length: Math.min(this.BODY_CONCURRENCY, messages.length) }, worker));
         return { ...snapshot(), stopped: signal.aborted };
+    },
+
+    /** Start with promising cached candidates while retaining the complete scope for body search. */
+    async prioritize(messages, aiResults, query) {
+        const summaries = await globalThis.SingleMailSessionService?.loadSearchSummaries()
+            .catch(() => null);
+        const ordered = messages.map(candidate => {
+            const { message, account } = candidate;
+            const key = DashboardAIService.messageKey(account, message);
+            const record = aiResults?.[key];
+            const hint = record?.searchHint ? DashboardSearchHints.normalize(record.searchHint) : null;
+            const summary = summaries?.get(String(message.id));
+            const previousTopic = summary?.identity === key && summary.folderId === message.folder?.id
+                ? summary.topic : '';
+            const text = this.normalize([hint?.topic, ...(hint?.keywords || [])].filter(Boolean).join(' '));
+            const patterns = [...query.phrases, ...query.terms];
+            const hintMatches = text ? this.match(patterns, text).count : 0;
+            const summaryMatches = previousTopic ? this.match(patterns, this.normalize(previousTopic)).count : 0;
+            return { ...candidate, hint, hintMatches, priority: Math.max(hintMatches, summaryMatches),
+                hasHint: Boolean(hint || previousTopic) };
+        });
+        return ordered.sort((left, right) => right.priority - left.priority);
     },
 
     /** A stalled read retires its worker so it cannot queue more reads behind the timeout. */
@@ -148,7 +173,7 @@ const InboxSearchService = {
     },
 
     /** Use header and body evidence, with all quoted phrases required for a match. */
-    rank(query, message, account, body) {
+    rank(query, message, account, body, hint = null, priority = 0) {
         const date = new Date(message.date);
         const dated = message.date != null && Number.isFinite(date.getTime());
         const subject = this.normalize(message.subject);
@@ -164,14 +189,21 @@ const InboxSearchService = {
         }
         const bodyMatch = this.match([...query.phrases, ...query.terms], normalizedBody);
         const termCount = query.terms.filter(term => term.test(header) || term.test(normalizedBody)).length;
-        if (!termCount && !phraseMatches.length) {
+        const literal = termCount > 0 || phraseMatches.length > 0;
+        const anchorIndex = !literal && priority > 0 && !query.identifiers.length && hint?.anchor
+            ? (body || '').replace(/\s+/gu, ' ').trim().indexOf(hint.anchor) : -1;
+        if (!literal && anchorIndex < 0) {
             return null;
         }
+        const allIdentifiers = query.identifiers.length > 0
+            && query.identifiers.every(term => term.test(header) || term.test(normalizedBody));
         const score = phraseMatches.length * 100 + termCount * 12
             + this.match(query.terms, subject).count * 4
             + this.match(query.terms, sender).count * 3 + bodyMatch.count;
         return {
             score,
+            evidenceRank: allIdentifiers ? 2 : literal ? 1 : 0,
+            related: !literal,
             id: message.id,
             timestamp: dated ? date.getTime() : null,
             subject: message.subject,
@@ -179,7 +211,7 @@ const InboxSearchService = {
             accountName: account.accountName,
             accountId: account.accountId,
             message,
-            excerpt: this.excerpt(body, bodyMatch.first)
+            excerpt: this.excerpt(body, literal ? bodyMatch.first : anchorIndex)
         };
     },
 
@@ -197,7 +229,7 @@ const InboxSearchService = {
     /** Keep the ranked shortlist bounded even when thousands of messages match. */
     keepResult(results, hit) {
         results.push(hit);
-        results.sort((left, right) => right.score - left.score
+        results.sort((left, right) => right.evidenceRank - left.evidenceRank || right.score - left.score
             || (right.timestamp ?? -Infinity) - (left.timestamp ?? -Infinity)
             || left.id - right.id);
         if (results.length > this.RESULT_LIMIT) {

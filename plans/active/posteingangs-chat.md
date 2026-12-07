@@ -1,12 +1,14 @@
 # Inbox Chat for the Inbox dashboard
 
-[Deutsche Fassung](posteingangs-chat.de.md) · Proposed on 7 December 2026 · Slices 1 and 2 implemented
+[Deutsche Fassung](posteingangs-chat.de.md) · Proposed on 7 December 2026 · All three slices implemented
 
 **Scope.** The dashboard chat searches all inboxes in Thunderbird, including read mail. Users can narrow the scope and request a cited AI answer after reviewing the provider and proposed sources. This plan covers the add-on.
 
 **Slice 1 status.** Both preview XPIs passed an offline Thunderbird 153.8.0 test with 222 synthetic messages on two accounts. The body-only match was read and outside the 20 visible rows. Current filters excluded it, and clicking its source opened a separate message tab. The packaged store linter reported 0 actionable warnings and 59 reviewed compatibility warnings.
 
-**Slice 2 status.** The dashboard asks for approval before sending the current question and up to five verified excerpts to the selected provider. Source cards support preview, open, summary, reply suggestion and single-email chat. Follow-ups use the prior answer's sources within the same scope. The local search and answer workflow passed in Thunderbird 153.8.0 with a loopback mock provider in the Local AI preview. The Store preview blocked the same HTTP provider and kept the local results. All 268 automated tests passed. The Store linter reported 0 actionable warnings and 60 reviewed compatibility warnings, including one added `messages.get` call to verify source identity. Manual visual acceptance and slice 3 remain open.
+**Slice 2 status.** The dashboard asks for approval before sending the current question and up to five verified excerpts to the selected provider. Source cards support preview, open, summary, reply suggestion and single-email chat. Follow-ups use the prior answer's sources within the same scope. The local search and answer workflow passed in Thunderbird 153.8.0 with a loopback mock provider in the Local AI preview. The Store preview blocked the same HTTP provider and kept the local results. All 268 automated tests passed. The Store linter reported 0 actionable warnings and 60 reviewed compatibility warnings, including one added `messages.get` call to verify source identity.
+
+**Slice 3 status.** Version 3.13.0 saves bounded topic hints from explicitly started dashboard analysis. Search prioritizes hinted messages, still scans the complete scope and ranks literal evidence above a related match. A related match needs an excerpt verified against the current body. A 1,060-message synthetic benchmark reduced body reads to the first relevant hit from 1,059 to 4. In that run, first-hit time went from 114 ms to 4 ms and full-scan time from 128 ms to 190 ms. Relevant results in the first five rose from one to two for the fixed topical query. All 274 automated tests passed. Thunderbird 153.8.0 passed both XPI smoke tests, including optional analysis, a related hit, and clearing hints while keeping scores through the Local AI mock. Both isolated Windows installation tests passed. The packaged Store linter reported 0 actionable warnings and 60 reviewed compatibility warnings. This plan stays active for manual visual acceptance and macOS package validation.
 
 ## What the user sees
 
@@ -53,7 +55,7 @@ Show the scope and coverage on every turn, for example “2,340 messages checked
 
 ## Optional AI preparation
 
-The existing dashboard retains up to 1,000 analysis records with scores and optional corrections. They can help with priority questions but contain no reliable topic summaries. Reuse a summary from `SingleMailSessionService` as a local ranking hint only when its type and source message can be verified. Never treat a draft or prior chat as a summary. A missing or old record must never exclude a message.
+Before slice 3, the dashboard retained up to 1,000 analysis records with scores and optional corrections. Slice 3 uses the same limit for scores and optional hints. Reuse a summary from `SingleMailSessionService` as a local ranking hint only when its type and source message can be verified. Never treat a draft or prior chat as a summary. A missing or old record must never exclude a message.
 
 Extend explicitly requested dashboard analysis to return an optional short topic sentence and keywords alongside the scores in the same response. Validate and bound these fields independently. Keep them in the existing profile-local cache under the account-aware message identity. Preserve valid scores and corrections if hints are absent or invalid. Apply the same eviction and clearing rules, document local retention and avoid a second copy of the mailbox. Prefer this over a persistent full-text index for the first version. The trade-off is slower initial body search on large inboxes. Measure time to first relevant hit separately from full search time.
 

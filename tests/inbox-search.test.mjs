@@ -1,28 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { performance } from 'node:perf_hooks';
 import { createContext, loadScript } from '../test-support/load-script.mjs';
 
 const dashboard = 'thunderbird-ai/components/global-dashboard/';
 
 /** Create synthetic multi-page inboxes and exercise the real mail and MIME helpers. */
 function mailbox(options = {}) {
+    const size = options.size || 111;
     const accountIds = ['work', 'personal', ...(options.failed ? ['offline'] : [])];
     const headers = accountIds.slice(0, 2).flatMap((accountId, accountIndex) =>
-        Array.from({ length: 111 }, (_, index) => {
-            const id = accountIndex * 111 + index + 1;
+        Array.from({ length: size }, (_, index) => {
+            const id = accountIndex * size + index + 1;
             return {
                 id,
                 subject: id === 212 ? 'Project Linden' : 'General update',
                 author: id === 212 ? 'Project Office <office@example.test>' : 'News <news@example.test>',
-                read: index === 110,
-                date: new Date(Date.UTC(2025, 0, 1 + (110 - index))),
+                read: index === size - 1,
+                date: new Date(Date.UTC(2025, 0, size - index)),
                 folder: { id: accountId + '/Inbox', accountId },
                 headerMessageId: 'message-' + id
             };
         }));
     const reads = [];
     const queries = [];
-    const pages = [];
+    const pages = new Map();
     const aborted = [];
     const opened = [];
     let active = 0;
@@ -52,15 +54,14 @@ function mailbox(options = {}) {
                     const messages = headers.filter(header => header.folder.id === query.folderId
                         && (query.read === undefined || query.read === header.read));
                     const id = query.folderId;
-                    pages.push([id, messages.slice(100)]);
-                    return { id, messages: messages.slice(0, 100) };
+                    pages.set(id, messages.slice(100));
+                    return { id: messages.length > 100 ? id : null, messages: messages.slice(0, 100) };
                 },
                 async continueList(id) {
                     await options.continueList?.(id);
-                    return {
-                        id: options.keepPageOpen ? id : null,
-                        messages: pages.find(([pageId]) => pageId === id)[1]
-                    };
+                    const rest = pages.get(id);
+                    pages.set(id, rest.slice(100));
+                    return { id: options.keepPageOpen || rest.length > 100 ? id : null, messages: rest.slice(0, 100) };
                 },
                 async abortList(id) {
                     aborted.push(id);
@@ -77,9 +78,9 @@ function mailbox(options = {}) {
                         if (options.unavailable === id) {
                             throw new Error('Body unavailable');
                         }
-                        const body = id === 222
+                        const body = options.body?.(id) ?? (id === 222
                             ? 'Die aktuelle Frist für das Projekt Linden steht unter Referenz PL-42.'
-                            : id === 211 ? 'Archive reference PL-420.' : 'Weekly notes.';
+                            : id === 211 ? 'Archive reference PL-420.' : 'Weekly notes.');
                         return { contentType: 'text/plain', body };
                     } finally {
                         active -= 1;
@@ -89,7 +90,7 @@ function mailbox(options = {}) {
             messageDisplay: { open: async entry => opened.push(entry) }
         }
     });
-    for (const script of ['common/utils/retry.js', 'common/utils/message.js',
+    for (const script of ['common/utils/retry.js', 'common/utils/message.js', 'common/utils/dashboard-search-hints.js',
         dashboard + 'GlobalMailService.js', dashboard + 'GlobalMailViewService.js',
         dashboard + 'DashboardAIService.js', dashboard + 'InboxSearchService.js']) {
         loadScript(context, script);
@@ -215,4 +216,86 @@ test('treats a moved result as stale before attempting to open it', async () => 
     assert.equal(await fixture.service.open(hit), false);
     assert.equal(fixture.opened.length, 1);
     assert.equal(fixture.opened[0].messageId, 222);
+});
+
+test('cached analysis improves early results and finds related wording in a 1,060-message fixture', async t => {
+    const bodies = {
+        1059: 'The freight surcharge appears on the November invoice.',
+        1057: 'The scheduled carrier supplement was added to the earlier statement.',
+        1055: 'Use reference ZX-910 for this purchase.',
+        1053: 'The project deadline is 18 May.',
+        2: 'Weekly notes about the canteen.'
+    };
+    const f = mailbox({
+        size: 530,
+        body: id => bodies[id] || 'Weekly notes.',
+        read: id => id % 16 === 0 ? new Promise(resolve => setTimeout(resolve, 1)) : undefined
+    });
+    const lookup = id => JSON.stringify(['header', id > 530 ? 'personal' : 'work', 'message-' + id]);
+    const record = (topic, anchor, corrected = false) => ({
+        importanceScore: 60, spamScore: 10, riskScore: 5, analyzedAt: '2025-01-01T00:00:00.000Z',
+        corrected, searchHint: { topic, keywords: [topic], anchor }
+    });
+    const mixed = {
+        [lookup(1059)]: record('freight surcharge', bodies[1059], true),
+        [lookup(1057)]: record('freight surcharge', bodies[1057]),
+        [lookup(2)]: record('freight surcharge ZX-910 project deadline', 'An anchor that used to exist.'),
+        [lookup(1053)]: { importanceScore: 90, spamScore: 5, riskScore: 0 },
+        [lookup(2001)]: record('freight surcharge', 'A removed mail that is outside the inbox.')
+    };
+    const metrics = async (question, aiResults, expected) => {
+        const start = performance.now();
+        const alreadyRead = f.reads.length;
+        let first = null;
+        const result = await f.search({
+            question,
+            aiResults,
+            onProgress(update) {
+                if (!first && update.results.some(hit => expected.includes(hit.id))) {
+                    first = { ms: performance.now() - start, reads: f.reads.length - alreadyRead };
+                }
+            }
+        });
+        return {
+            first, full: performance.now() - start,
+            top: Array.from(result.results.slice(0, 5), hit => hit.id), result
+        };
+    };
+    const plain = await metrics('freight surcharge', {}, [1059, 1057]);
+    const hinted = await metrics('freight surcharge', mixed, [1059, 1057]);
+    assert.deepEqual(plain.top, [1059]);
+    assert.deepEqual(hinted.top, [1059, 1057]);
+    assert.equal(hinted.result.results[1].related, true);
+    assert.match(hinted.result.results[1].excerpt, /carrier supplement/u);
+    assert.equal(hinted.result.checked, 1060);
+    assert.equal(plain.result.checked, 1060);
+    assert.equal(hinted.result.hinted, 3);
+    assert.ok(hinted.first.reads < plain.first.reads / 10);
+    const technical = await metrics('ZX-910', mixed, [1055]);
+    assert.deepEqual(technical.top, [1055]);
+    const legacy = await metrics('"project deadline"', mixed, [1053]);
+    assert.deepEqual(legacy.top, [1053]);
+    assert.equal(f.aiCalls(), 0);
+    const timing = sample => ({
+        firstMs: Math.round(sample.first.ms), fullMs: Math.round(sample.full),
+        readsToFirst: sample.first.reads, relevantInTopFive: sample.top.length
+    });
+    t.diagnostic('Synthetic timings and relevant results ' + JSON.stringify({
+        withoutHints: timing(plain), withHints: timing(hinted)
+    }));
+});
+
+test('a session summary reorders only the matching message identity and does not create an unverified result', async () => {
+    const f = mailbox();
+    const identity = JSON.stringify(['header', 'personal', 'message-222']);
+    f.context.SingleMailSessionService = {
+        loadSearchSummaries: async () => new Map([
+            ['222', { identity, folderId: 'personal/Inbox', topic: 'PL-42' }],
+            ['2', { identity, folderId: 'personal/Inbox', topic: 'PL-42' }]
+        ])
+    };
+    const result = await f.search();
+    assert.equal(result.hinted, 1);
+    assert.equal(f.reads[0], 222);
+    assert.deepEqual(Array.from(result.results, hit => hit.id), [222]);
 });

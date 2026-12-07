@@ -3,7 +3,7 @@
 > [English version](atn-submission.md)
 
 Dieses Dokument enthält direkt verwendbare Listing- und Reviewer-Informationen
-für die aktuelle Einreichung von AI Mail Assistant for Thunderbird 3.12.1. Bei
+für die aktuelle Einreichung von AI Mail Assistant for Thunderbird 3.13.0. Bei
 Änderungen an Anbietern oder Datenkategorien muss es mit
 `PRIVACY.de.md` synchron bleiben.
 
@@ -17,7 +17,7 @@ Offizielle Referenzen:
 
 - Name: `AI Mail Assistant for Thunderbird`
 - Erweiterungs-ID: `thunderbird-ai@felicitas-wisdom.com`
-- Version: `3.12.1`
+- Version: `3.13.0`
 - Minimales Thunderbird: `128.0`
 - Empfohlene Hauptkategorie: `Message and News Reading`
 - Empfohlene Nebenkategorie, falls verfügbar: `Message Composition`
@@ -119,15 +119,15 @@ Wegwerf-Thunderbird-Profil auf jeder beworbenen Plattform erfolgen.
    hochgeladen werden.
 3. Im Thunderbird-Add-ons-Entwicklerbereich **Meine Add-ons → AI Mail Assistant
    → Neue Version hochladen** öffnen und
-   `artifacts/thunderbird-ai-3.12.1.xpi` hochladen.
-4. Die unten vorbereiteten Versionshinweise für 3.12.1 eintragen. Vorhandene
+   `artifacts/thunderbird-ai-3.13.0.xpi` hochladen.
+4. Die unten vorbereiteten Versionshinweise für 3.13.0 eintragen. Vorhandene
    Listing-Identität, Kategorien, Lizenz, Screenshots und Datenschutzerklärung
    müssen nur geändert werden, wenn sich das jeweilige Verhalten oder die
    Offenlegung geändert hat.
 5. Screenshots mit synthetischen Daten prüfen und nur veraltete Ansichten
    ersetzen. Keine Kontoadressen, Nachrichteninhalte oder Zugangsdaten zeigen.
 6. Die Quellcode-Frage mit **Ja** beantworten, weil der Build zwei Quellbäume im
-   XPI-Stamm zusammenführt. `artifacts/thunderbird-ai-3.12.1-atn-source.zip` und
+   XPI-Stamm zusammenführt. `artifacts/thunderbird-ai-3.13.0-atn-source.zip` und
    die Build-Anleitung aus `ATN_SOURCE_BUILD.de.md` anhängen; der Quellcode
    bleibt lesbar und enthält keinen minifizierten oder gebündelten Drittcode.
 7. Die folgenden Funktionstests und einen temporären, niedrig limitierten
@@ -141,10 +141,16 @@ Wegwerf-Thunderbird-Profil auf jeder beworbenen Plattform erfolgen.
    installieren, Update-Identität und Kernaktionen prüfen und den temporären
    Schlüssel widerrufen.
 
-## Versionshinweise 3.12.1
+## Versionshinweise 3.13.0
 
-Der API-Verbindungstest ist verfügbar, sobald die Einstellungen geladen sind.
-Ein erfolgreicher Test speichert die Anbieterkonfiguration der getesteten Anfrage.
+Der Posteingangs-Chat durchsucht mehrere Konten, einschließlich gelesener
+Nachrichten und Treffer jenseits des Anzeigelimits. Nach Prüfung und
+Bestätigung kann die AI aus bis zu fünf geprüften Auszügen antworten. Die
+Antworten verweisen auf die Originalnachrichten.
+
+Eine ausdrücklich gestartete Übersichtsanalyse kann Themenhinweise im
+lokalen Profil speichern. Die Suche funktioniert ohne Voranalyse. Hinweise
+lassen sich im Chat löschen, während Bewertungen und Korrekturen erhalten bleiben.
 
 Der Store-Build verwendet für individuelle AI-Endpunkte direkte HTTPS-URLs und
 weist Umleitungen ab. Der Quellcode unterstützt außerdem einen ausdrücklich
@@ -177,9 +183,9 @@ Manifest enthalten diese Berechtigung nicht.
 
 ## Einordnung der Validator-Warnungen
 
-Der Upload bei Thunderbird Add-ons meldet derzeit 57 geprüfte
-Kompatibilitätswarnungen: sieben `MANIFEST_PERMISSIONS`-Warnungen für reine
-Thunderbird-Berechtigungen und 50 `UNSUPPORTED_API`-Warnungen für
+Der fest versionierte lokale Linter meldet für diesen Build 60 geprüfte
+Kompatibilitätswarnungen, darunter sieben `MANIFEST_PERMISSIONS`-Warnungen für
+reine Thunderbird-Berechtigungen und 53 `UNSUPPORTED_API`-Warnungen für
 Thunderbird-MailExtension-APIs. Diese Aufrufe und Berechtigungen stellen die
 dokumentierten Mail-, Konto-, Verfassen-, Ordner-, Nachrichtenanzeige- und
 Browserfunktionen bereit. Sie zu entfernen oder vor der statischen Analyse zu
@@ -204,12 +210,12 @@ Warnungsanzahlen oder eine abweichende Paketidentität führen zum Fehlschlag. D
 allgemeine lokale Firefox-Linter meldet zusätzlich genau eine Firefox-spezifische
 Warnung `MISSING_DATA_COLLECTION_PERMISSIONS`, die im aktuellen
 Thunderbird-Add-ons-Bericht nicht enthalten ist. Der Wächter weist sie getrennt
-aus, damit sie nicht mit den 57 ATN-Funden verwechselt wird.
+getrennt von den 60 geprüften Kompatibilitätsfunden aus.
 
 ## Reviewer-Hinweise
 
-1. `artifacts/thunderbird-ai-3.12.1.xpi` als Update der gelisteten Erweiterung hochladen.
-2. `artifacts/thunderbird-ai-3.12.1-atn-source.zip` als Quellcode anhängen.
+1. `artifacts/thunderbird-ai-3.13.0.xpi` als Update der gelisteten Erweiterung hochladen.
+2. `artifacts/thunderbird-ai-3.13.0-atn-source.zip` als Quellcode anhängen.
 3. Das Quellarchiv enthält `ATN_SOURCE_BUILD.de.md` mit einem netzwerkfreien
    XPI-Build.
 4. Thunderbird 128 oder neuer mit synthetischem Konto und Nachrichten verwenden.
@@ -227,11 +233,22 @@ aus, damit sie nicht mit den 57 ATN-Funden verwechselt wird.
 9. Die Validator-Warnungen sind die oben beschriebenen, geprüften
    Firefox-Kompatibilitätsfunde. Der lokale ATN-Wächter lehnt jeden Fund
    außerhalb dieser exakten Baseline ab.
+10. Im Posteingangs-Chat nach einer Kennung suchen, die nur im Text einer
+    älteren gelesenen E-Mail steht. Das Anzeigelimit liegt unter der Zahl
+    der Nachrichten. Die Suche funktioniert vor der Analyse. **AI-Antwort
+    anfragen** wählen, die Quellen prüfen und **An AI senden**. Einen
+    Quellenverweis öffnen und die Nachricht prüfen.
+11. Eine ausgewählte synthetische E-Mail mit dem kontrollierten Anbieter
+    analysieren. Der Hinweis soll bei der nächsten Suche mitgezählt werden.
+    **Gespeicherte Suchhinweise löschen** muss die Bewertung erhalten. Die
+    Antwort des Anbieters kann ein optionales `searchHint` gemäß der
+    manuellen Prüfliste enthalten.
 
 Keine echten oder langlebigen Schlüssel in Repository, Quellarchiv, Listing,
-Screenshots oder normale Reviewer-Hinweise aufnehmen. Einen temporären
-OpenAI-Projektschlüssel mit niedrigem Limit unmittelbar vor dem Review erstellen,
-nur privat bereitstellen und danach widerrufen.
+Screenshots oder normale Reviewer-Hinweise aufnehmen. Falls der Testendpunkt
+eine Anmeldung erfordert, temporäre Zugangsdaten für einen eigenen Endpunkt
+oder einen Anbieter ausstellen, der Reviewer-Zugriff gestattet. Zugangsdaten
+nur privat bereitstellen und nach dem Review widerrufen.
 
 ## Screenshot-Checkliste
 

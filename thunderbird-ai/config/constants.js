@@ -2,7 +2,7 @@
 
 const CONFIG = {
     ADDON_NAME: 'AI Mail Assistant for Thunderbird',
-    ADDON_VERSION: '3.12.1',
+    ADDON_VERSION: '3.13.0',
     ADDON_ID: 'thunderbird-ai@felicitas-wisdom.com',
 
     AI: {
@@ -163,7 +163,7 @@ const CONFIG = {
             translate: { model: 'gpt-5.6-luna', modelRole: 'fast', effort: 'low', verbosity: 'medium', maxOutputTokens: 1800 },
             extract: { model: 'gpt-5.6-luna', modelRole: 'fast', effort: 'low', verbosity: 'medium', maxOutputTokens: 900 },
             spam: { model: 'gpt-5.6-luna', modelRole: 'fast', effort: 'low', verbosity: 'low', maxOutputTokens: 450 },
-            bulkTriage: { model: 'gpt-5.6-luna', modelRole: 'fast', effort: 'low', verbosity: 'low', maxOutputTokens: 1200 },
+            bulkTriage: { model: 'gpt-5.6-luna', modelRole: 'fast', effort: 'low', verbosity: 'low', maxOutputTokens: 2200 },
             singleScore: { model: 'gpt-5.6-terra', modelRole: 'balanced', effort: 'low', verbosity: 'low', maxOutputTokens: 300 },
             improve: { model: 'gpt-5.6-terra', modelRole: 'balanced', effort: 'low', verbosity: 'medium', maxOutputTokens: 900 },
             test: { model: 'gpt-5.6-luna', modelRole: 'fast', effort: 'none', verbosity: 'low', maxOutputTokens: 512 }

@@ -39,6 +39,35 @@ Prüfebene; diese Liste deckt Thunderbird-Verhalten ab, das Mocks nicht belegen.
    wiederherstellen und Filter, Limits und Auswahl erhalten. **Rückfrage stellen**
    soll auf die zitierten Quellen zurückgreifen. Ein Wechsel des Suchbereichs
    beginnt einen neuen Chat.
+8. Ohne gespeicherte Analyse suchen. Die Suche soll abschließen und die
+   optionale Voranalyse anbieten. Eine E-Mail in der Übersicht auswählen und
+   die Analyse aus dem Chat anfordern. Anbieter und Anzahl bestätigen und
+   die Suche mit dem neuen Hinweis wiederholen. Für eine bereits bewertete
+   Nachricht ohne Hinweis die vorhandene Bestätigung unter **Auswahl neu
+   bewerten** verwenden.
+9. Nach einer Referenz suchen, die nur in einer unanalysierten E-Mail steht,
+   und nach einer Formulierung, die in einem gespeicherten Hinweis vorkommt.
+   Exakte Treffer müssen weiterhin erscheinen. Ein ähnlicher Treffer soll
+   einen geprüften Originalauszug zeigen. **Gespeicherte Suchhinweise löschen**
+   wählen und prüfen, dass Bewertungen und Korrekturen erhalten bleiben.
+
+Für einen simulierten Anbieter „Der Transportzuschlag steht auf der
+Abrechnung.“ in eine synthetische E-Mail schreiben. Die Sammelanalyse soll
+die drei üblichen Bewertungen und das folgende optionale Feld zurückgeben.
+Anschließend nach „Frachtaufschlag“ suchen.
+
+```json
+{
+  "topic": "Frachtaufschlag auf der Abrechnung",
+  "keywords": ["Frachtaufschlag", "Versandkosten"],
+  "anchor": "Der Transportzuschlag steht auf der Abrechnung."
+}
+```
+
+Dieses Objekt gehört in das Feld `searchHint` der Antwortzeile. Die Suche
+soll den Treffer als ähnlich kennzeichnen und den Originalauszug zeigen. Mit
+einem erfundenen Auszug wiederholen und prüfen, dass kein ähnlicher Treffer
+entsteht.
 
 ## Dashboard-Laden und Ansichten
 
@@ -257,7 +286,7 @@ Prüfebene; diese Liste deckt Thunderbird-Verhalten ab, das Mocks nicht belegen.
     verschwinden, sobald eine vollständige Leiste sichtbar oder die Auswahl leer
     ist; während einer laufenden Aktion bleibt er sichtbar, aber deaktiviert.
 
-Das Einzelmail-Popup muss Version 3.12.1 anzeigen. Das Dashboard verwendet den
+Das Einzelmail-Popup muss Version 3.13.0 anzeigen. Das Dashboard verwendet den
 Ungelesen-Status als Standard-Kandidatenfilter; **Gelesene Nachrichten
 einbeziehen** erweitert den Bestand nur für die aktuelle Thunderbird-Sitzung.
 Analysen außerhalb des Dashboards erzeugen nicht automatisch einen

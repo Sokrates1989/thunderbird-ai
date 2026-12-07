@@ -42,10 +42,26 @@ globalThis.SingleMailSessionService = {
     },
 
     /** Remember the latest rendered result independently of the page that requested it. */
-    async rememberResult(messageId, result, kind = 'standard') {
+    async rememberResult(messageId, result, kind = 'standard', summarySource = null) {
         return this.update(messageId, {
-            result: { kind, data: result }
+            result: { kind, data: result, ...(summarySource ? { summarySource } : {}) }
         });
+    },
+
+    /** Read only results explicitly saved as summaries with identifiable source messages. */
+    async loadSearchSummaries() {
+        const stored = await browser.storage.session.get(this.STORAGE_KEY);
+        const summaries = new Map();
+        for (const [id, session] of Object.entries(stored[this.STORAGE_KEY] || {})) {
+            const result = session?.result;
+            const source = result?.summarySource;
+            const content = result?.data?.content;
+            if (result?.kind === 'standard' && typeof source?.identity === 'string'
+                && typeof source?.folderId === 'string' && typeof content === 'string') {
+                summaries.set(id, { ...source, topic: content.slice(0, 120) });
+            }
+        }
+        return summaries;
     },
 
     /** Remember a completed chat conversation for the source message. */

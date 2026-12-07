@@ -206,6 +206,16 @@
                             data-i18n="inboxChatStarterSender"></button>
                 </div>
             </div>
+            <aside id="inboxChatPrepRoot" class="inbox-chat-preparation" hidden>
+                <div id="inboxChatPrepTip" hidden>
+                    <p id="inboxChatPrepCoverage"></p>
+                    <p data-i18n="inboxChatHintTip"></p>
+                    <button type="button" id="inboxChatPrepSelect" data-i18n="inboxChatSelectForAnalysis"></button>
+                    <button type="button" id="inboxChatPrepAnalyze" data-i18n="dashboardAnalyzeSelected"></button>
+                    <button type="button" id="inboxChatPrepDismiss" data-i18n="inboxChatDismissHint"></button>
+                </div>
+                <button type="button" id="inboxChatPrepClear" data-i18n="inboxChatClearHints" hidden></button>
+            </aside>
             <div id="inboxChatTurns"></div>
         </div>
         <form id="inboxChatForm" class="inbox-chat-composer">
@@ -325,6 +335,8 @@
     <script src="DashboardSenderFilterComponent.js"></script>
     <script src="DashboardSummaryComponent.js"></script>
     <script src="DashboardAIService.js"></script>
+    <script src="dashboard-search-hints.js"></script>
+    <script src="SingleMailSessionService.js"></script>
     <script src="DashboardAnalysisController.js"></script>
     <script src="DashboardMessageContextMenuComponent.js"></script>
     <script src="DashboardPreviewController.js"></script>
@@ -340,6 +352,7 @@
     <script src="InboxSearchService.js"></script>
     <script src="InboxChatSources.js"></script>
     <script src="InboxChatAnswers.js"></script>
+    <script src="InboxChatPreparation.js"></script>
     <script src="DashboardInboxChat.js"></script>
     <script src="GlobalDashboardManager.js"></script>
     <script src="global-dashboard.js"></script>

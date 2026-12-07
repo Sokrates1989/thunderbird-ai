@@ -57,6 +57,17 @@ eingerichteten Mailserver abrufen. Das Add-on hält den Chatverlauf in der
 geöffneten Übersicht und verwirft ihn beim Schließen. Die lokale Suche des
 Posteingangs-Chats überträgt keine E-Mails oder Suchbegriffe an einen AI-Anbieter.
 
+Eine ausdrücklich gestartete Analyse in der Übersicht kann ein kurzes Thema,
+bis zu sechs Stichwörter und einen geprüften Auszug mit bis zu 100 Zeichen
+zurückgeben. Das Add-on speichert diese optionalen Suchhinweise zusammen mit
+der Bewertung im lokalen Profil. Für beide gilt das gemeinsame Limit von
+1.000 Einträgen. Generierte Themen und Stichwörter bleiben lokal. Ein Hinweis
+kann helfen, einen Originalauszug für eine AI-Antwort zu finden. Dafür gelten
+die übliche Bestätigung und Quellenprüfung. **Gespeicherte Suchhinweise
+löschen** entfernt die Hinweise und behält Bewertungen und Korrekturen. Aktuelle, eindeutig
+zugeordnete Einzelmail-Zusammenfassungen können während der aktuellen
+Thunderbird-Sitzung die Reihenfolge der lokalen Suche verbessern.
+
 Einstellungen, AI-Ergebnisse, Nutzungsschätzungen, Dashboard-Scores und
 ausdrücklich gespeicherte Korrekturreferenzen liegen im lokalen
 Thunderbird-Profil. Referenzen können einen begrenzten Mailauszug und
