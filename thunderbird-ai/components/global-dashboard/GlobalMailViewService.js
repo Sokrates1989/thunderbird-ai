@@ -113,13 +113,8 @@ const GlobalMailViewService = {
             .sort((left, right) => collator.compare(left.label, right.label));
     },
 
-    /** Apply every global view rule before any message body preview is requested. */
-    apply(accounts, options = {}) {
-        const limit = this.normalizeLimit(options.limit);
-        const combinedLimit = this.normalizeCombinedLimit(options.combinedLimit);
-        const sortOrder = this.normalizeSortOrder(options.sortOrder);
-        const baseSortOrder = this.baseSortOrder(sortOrder);
-        const viewMode = this.normalizeViewMode(options.viewMode);
+    /** Apply dashboard filters to the full inbox snapshot before either display limit. */
+    filterAccounts(accounts, options = {}) {
         const selectedSenders = options.selectedSenders === null || options.selectedSenders === undefined
             ? null
             : new Set(options.selectedSenders);
@@ -129,13 +124,9 @@ const GlobalMailViewService = {
         const importanceMinimum = this.normalizePercentage(options.importanceMinimum);
         const spamMinimum = this.normalizePercentage(options.spamMinimum);
         const riskMinimum = this.normalizePercentage(options.riskMinimum);
-        const collator = new Intl.Collator(options.language || I18n.getLanguage(), {
-            numeric: true,
-            sensitivity: 'base'
-        });
-
-        const prepared = accounts.map(account => {
+        return accounts.map(account => {
             const matches = (account.messages || [])
+                .filter(message => options.includeRead !== false || message.read !== true)
                 .filter(message => this.matchesSender(message, selectedSenders))
                 .filter(message => this.matchesDate(message, fromDate, toDate))
                 .filter(message => this.matchesAI(
@@ -152,6 +143,20 @@ const GlobalMailViewService = {
                 messages: matches
             };
         });
+    },
+
+    /** Apply every global view rule before any message body preview is requested. */
+    apply(accounts, options = {}) {
+        const limit = this.normalizeLimit(options.limit);
+        const combinedLimit = this.normalizeCombinedLimit(options.combinedLimit);
+        const sortOrder = this.normalizeSortOrder(options.sortOrder);
+        const baseSortOrder = this.baseSortOrder(sortOrder);
+        const viewMode = this.normalizeViewMode(options.viewMode);
+        const collator = new Intl.Collator(options.language || I18n.getLanguage(), {
+            numeric: true,
+            sensitivity: 'base'
+        });
+        const prepared = this.filterAccounts(accounts, options);
         if (!accounts.length) {
             return [];
         }

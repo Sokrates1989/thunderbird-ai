@@ -1,7 +1,6 @@
 /**
  * Reads paginated Inbox headers with bounded account concurrency and
- * performs explicitly requested local mailbox actions. Message bodies are loaded
- * only when dashboard previews are enabled; no AI service is involved.
+ * performs explicitly requested local mailbox actions without using an AI service.
  */
 const GlobalMailService = {
     QUERY_PAGE_SIZE: 100,
@@ -12,7 +11,7 @@ const GlobalMailService = {
     STARTUP_RETRY_DELAY_MS: 500,
     DELETE_DIAGNOSTIC_CODE: 'DELETE_NOT_APPLIED',
 
-    /** Return requested Inbox headers after bounded startup retries. */
+    /** Return Inbox headers after bounded startup retries, optionally cancellable by the caller. */
     async listByAccount(options = {}) {
         const settings = options && typeof options === 'object' ? options : {};
         const requestedAttempts = Number(settings.maxAttempts);
@@ -22,11 +21,12 @@ const GlobalMailService = {
         return RetryService.run(
             attempt => this.scanByAccount({
                 acceptEmptyAccounts: attempt === maxAttempts,
-                includeRead: settings.includeRead === true
+                includeRead: settings.includeRead === true,
+                signal: settings.signal
             }),
             {
                 maxAttempts,
-                shouldRetry: error => this.isStartupFailure(error),
+                shouldRetry: error => !settings.signal?.aborted && this.isStartupFailure(error),
                 delayMs: (_error, attempt) => this.STARTUP_RETRY_DELAY_MS * attempt,
                 onRetry: settings.onRetry
             }
@@ -35,6 +35,7 @@ const GlobalMailService = {
 
     /** Execute one bounded account scan and reject a completely unavailable mail API. */
     async scanByAccount(options = {}) {
+        options.signal?.throwIfAborted();
         let accounts;
         try {
             accounts = await this.mailApiCall(
@@ -53,7 +54,7 @@ const GlobalMailService = {
         const results = new Array(mailAccounts.length);
         let nextIndex = 0;
         const worker = async () => {
-            while (nextIndex < mailAccounts.length) {
+            while (!options.signal?.aborted && nextIndex < mailAccounts.length) {
                 const index = nextIndex;
                 nextIndex += 1;
                 results[index] = await this.listAccount(mailAccounts[index], options);
@@ -61,6 +62,7 @@ const GlobalMailService = {
         };
         const workerCount = Math.min(this.ACCOUNT_QUERY_CONCURRENCY, mailAccounts.length);
         await Promise.all(Array.from({ length: workerCount }, () => worker()));
+        options.signal?.throwIfAborted();
         if (results.length && results.every(result => result.startupUnavailable)) {
             throw this.startupError('MAILBOXES_NOT_READY');
         }
@@ -199,6 +201,7 @@ const GlobalMailService = {
     async listAccount({ account, inbox }, options = {}) {
         let messageList = null;
         let initialQueryCompleted = false;
+        const messages = [];
         try {
             const query = {
                 folderId: inbox.id,
@@ -212,8 +215,8 @@ const GlobalMailService = {
                 `messages-query:${account.id}`
             );
             initialQueryCompleted = true;
-            const messages = [...(messageList.messages || [])];
-            while (messageList.id) {
+            messages.push(...(messageList.messages || []));
+            while (!options.signal?.aborted && messageList.id) {
                 const listId = messageList.id;
                 messageList = await this.mailApiCall(
                     () => browser.messages.continueList(listId),
@@ -229,12 +232,14 @@ const GlobalMailService = {
                 failed: false
             };
         } catch (error) {
-            console.error(`Could not query Inbox messages for account ${account.id}:`, error);
+            if (!options.signal) {
+                console.error(`Could not query Inbox messages for account ${account.id}:`, error);
+            }
             return {
                 accountId: account.id,
                 accountName: account.name,
                 inboxName: inbox.name,
-                messages: [],
+                messages: options.signal ? messages : [],
                 failed: true,
                 startupUnavailable: !initialQueryCompleted
             };

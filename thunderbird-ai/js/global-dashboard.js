@@ -44,6 +44,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 scrollTargets
             });
             scrollToTopComponent.initialize();
+            dashboardManager.inboxChat = new DashboardInboxChat(dashboardManager);
+            dashboardManager.inboxChat.initialize();
             window.globalDashboardManager = dashboardManager;
             window.dashboardScrollToTopComponent = scrollToTopComponent;
         });

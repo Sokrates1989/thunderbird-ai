@@ -1,8 +1,10 @@
 # Posteingangs-Chat für die Posteingangsübersicht
 
-[English version](posteingangs-chat.md) · Vorschlag vom 7. Dezember 2026 · Freigabe des Konzepts steht aus
+[English version](posteingangs-chat.md) · Vorschlag vom 7. Dezember 2026 · Meilenstein 1 umgesetzt
 
-**Entscheidung vor der Umsetzung.** Der Chat soll in Thunderbird alle Posteingänge einschließlich gelesener Nachrichten durchsuchen. Erst auf ausdrücklichen Wunsch nach einer AI-Antwort erhält der gewählte Anbieter wenige relevante Auszüge. Nutzer können den Suchbereich eingrenzen oder rein lokal suchen. Der Plan betrifft ausschließlich das Add-on. Umsetzung, automatisierte Prüfung, manuelle Abnahme und Veröffentlichung stehen noch aus.
+**Umfang.** Der Chat durchsucht in Thunderbird alle Posteingänge einschließlich gelesener Nachrichten. Nutzer können den Suchbereich eingrenzen. Die AI-Antwort und die Übertragung von Auszügen sind für Meilenstein 2 vorgesehen. Der Plan betrifft das Add-on.
+
+**Stand von Meilenstein 1.** Der Nutzer hat die Umsetzung des Chatfensters und der lokalen Suche freigegeben. Dazu gehören die abbrechbare Textsuche, Angaben zur Suchabdeckung, Originalauszüge und das Öffnen geprüfter Quellen in Thunderbird. Beide Vorschau-XPIs bestanden einen Offline-Test in Thunderbird 153.8.0 mit 222 synthetischen Nachrichten in zwei Konten. Der Treffer stand nur im Text einer gelesenen E-Mail und lag außerhalb der 20 sichtbaren Zeilen. Die aktuellen Filter schlossen die Nachricht aus. Ein Klick auf die Quelle öffnete einen separaten Nachrichtentab. Der Linter für das Store-Paket meldete 0 zu behebende und 59 geprüfte Kompatibilitätswarnungen. Die zwei zusätzlichen Warnungen betreffen Aufrufe der dokumentierten Methode `messages.get` zur Prüfung der Nachrichtenidentität. Die visuelle Abnahme und die Meilensteine 2 und 3 sind noch offen.
 
 ## Bedienung
 

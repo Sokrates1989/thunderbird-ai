@@ -6,6 +6,29 @@ Für Installer- und Löschtests nur entbehrliche Nachrichten verwenden und offen
 Entwürfe vorher speichern. Die automatisierte Suite bleibt die erste
 Prüfebene; diese Liste deckt Thunderbird-Verhalten ab, das Mocks nicht belegen.
 
+## Posteingangs-Chat
+
+1. In einem Testprofil zwei Posteingänge mit über 200 synthetischen Nachrichten
+   anlegen. Eine eindeutige Kennung nur in den Text einer älteren gelesenen
+   E-Mail schreiben. Alle E-Mails unanalysiert lassen, nur ungelesene E-Mails
+   anzeigen und das kombinierte Limit auf 50 setzen.
+2. Den **Posteingangs-Chat** über die Sprechblase rechts unten öffnen und die
+   Kennung unter **Alle Posteingänge** suchen. E-Mail, Konto und passender
+   Textauszug sollen erscheinen. **In neuem Tab öffnen** muss diese E-Mail
+   öffnen. Das Anzeigelimit bleibt bei 50.
+3. **Aktuelle Filter** zuerst ohne und dann mit gelesenen E-Mails prüfen.
+   Der Treffer soll nur bei der zweiten Suche erscheinen. **Ausgewählte
+   E-Mails** ohne Auswahl und mit einer anderen markierten E-Mail prüfen.
+   Außerhalb der Auswahl darf keine Suche stattfinden.
+4. Eine laufende Suche stoppen. Prüfen, dass keine weiteren Treffer erscheinen.
+   Den Chat schließen und erneut öffnen. Der Verlauf soll erhalten bleiben.
+   **Neuen Chat starten** löscht ihn. Eine andere Übersicht öffnet einen neuen Chat.
+5. Beide Startmodi der Übersicht in einem kleinen Fenster, bei 200 % Zoom und
+   mit dunklem Design prüfen. Die Sprechblase und bestehenden schwebenden
+   Schaltflächen sowie Eingabetaste, Umschalt+Eingabetaste, Escape und
+   Fokusrückgabe prüfen. Deutsche und englische Texte prüfen. Die Suche
+   funktioniert ohne AI-Konto. Thunderbird kann fehlende Texte vom Mailserver abrufen.
+
 ## Dashboard-Laden und Ansichten
 
 1. Das globale Dashboard öffnen und prüfen, dass der Ladezustand mit den

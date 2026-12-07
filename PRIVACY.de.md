@@ -2,7 +2,7 @@
 
 > [English version](PRIVACY.md)
 
-Zuletzt aktualisiert: 10. September 2026
+Zuletzt aktualisiert: 7. Dezember 2026
 
 AI Mail Assistant for Thunderbird analysiert geöffnete E-Mails nicht
 automatisch. Netzwerkverarbeitung beginnt nur nach einer ausdrücklich gestarteten
@@ -39,6 +39,14 @@ individuellen Host wird erst beim Speichern oder Testen dieses Endpunkts
 angefordert.
 
 ## Lokale Daten
+
+Der Posteingangs-Chat durchsucht Betreff, Absender, Datum und lesbare
+Nachrichtentexte in Thunderbird, sobald eine Suche abgesendet wird. Der
+Standardsuchbereich umfasst alle gelesenen und ungelesenen Nachrichten in den
+unterstützten Posteingängen. Thunderbird kann fehlende Nachrichten vom
+eingerichteten Mailserver abrufen. Suchbegriffe und Treffer bleiben in der
+geöffneten Übersicht und werden beim Schließen verworfen. Die lokale Suche
+des Posteingangs-Chats überträgt keine E-Mails oder Suchbegriffe an einen AI-Anbieter.
 
 Einstellungen, AI-Ergebnisse, Nutzungsschätzungen, Dashboard-Scores und
 ausdrücklich gespeicherte Korrekturreferenzen liegen im lokalen

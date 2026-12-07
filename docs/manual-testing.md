@@ -6,6 +6,25 @@ Use disposable messages and preserve drafts before installer or delete tests.
 The automated suite remains the first validation layer; this checklist covers
 Thunderbird behavior that mocks cannot prove.
 
+## Inbox Chat
+
+1. In a disposable profile, load two inboxes with over 200 synthetic messages.
+   Put a unique code only in the body of an older read email. Leave all mail
+   unanalyzed, use the unread-only dashboard and set its combined limit to 50.
+2. Open **Inbox Chat** with the bottom-right bubble and search for the code
+   under **All inboxes**. Expect the email, account and matching excerpt.
+   **Open in new tab** must open that email. The dashboard limit stays at 50.
+3. Use **Current filters** with read mail excluded, then included. The target
+   must appear only in the second search. Try **Selected messages** with no
+   selection and with a different email checked. Expect no search outside the selection.
+4. Stop a running search. Check that results do not resume appearing. Close
+   and reopen the panel to verify the transcript is retained, then use
+   **Start a new chat** to clear it. Opening another dashboard starts a new chat.
+5. In both dashboard launch modes, use a small window, 200% zoom and dark
+   mode. Verify the bubble and existing floating controls, Enter and
+   Shift+Enter, Escape and focus return. Check the German and English labels.
+   Search works without an AI account. Thunderbird may fetch uncached mail from its mail server.
+
 ## Dashboard loading and views
 
 1. Open the global dashboard and confirm loading ends with supported accounts,

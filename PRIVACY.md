@@ -2,7 +2,7 @@
 
 > [Deutsche Version](PRIVACY.de.md)
 
-Last updated: 10 September 2026
+Last updated: 7 December 2026
 
 AI Mail Assistant for Thunderbird does not automatically analyze opened email. Network processing begins only when the user explicitly starts an AI action or explicitly selects messages for dashboard analysis.
 
@@ -21,6 +21,13 @@ The add-on maintainer does not proxy these requests. Each provider or custom-end
 API keys are supplied by the user, stored in Thunderbird's local extension storage, and sent only to the selected endpoint in the configured authentication header. A Claude app or Claude Code subscription is not reused; Claude requires a separate Anthropic API key. Keys are never included in support diagnostics. Thunderbird requests access to a custom endpoint's exact host only when the user saves or tests that endpoint.
 
 ## Local data
+
+Inbox Chat searches subjects, senders, dates and readable message bodies in
+Thunderbird when the user submits a search. The default scope includes read and
+unread messages in all supported inboxes. Thunderbird may fetch uncached
+messages from the configured mail server. Search terms and results stay in
+the open dashboard and are cleared when it closes. Inbox Chat's local search
+does not transmit mail or search terms to an AI provider.
 
 Settings, AI results, usage estimates, dashboard scores, and explicitly saved correction references are stored in the local Thunderbird profile. Correction references may contain a bounded email excerpt and attachment names. Dashboard previews and searches for similar messages operate locally. The settings page provides controls to inspect or remove stored correction references and related local data.
 

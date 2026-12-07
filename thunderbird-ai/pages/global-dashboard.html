@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="scroll-to-top.css">
     <link rel="stylesheet" href="global-dashboard.css">
     <link rel="stylesheet" href="dashboard-context-menu.css">
+    <link rel="stylesheet" href="inbox-chat.css">
 </head>
 <body>
     <main class="dashboard">
@@ -26,6 +27,8 @@
         <div class="dashboard-actions">
             <button type="button" id="dashboardRefresh" data-i18n="dashboardRefresh"></button>
             <button type="button" id="dashboardSettings" data-i18n="dashboardSettings"></button>
+            <button type="button" id="inboxChatEntry" aria-controls="inboxChatPanel"
+                    aria-expanded="false" data-i18n="inboxChatTitle"></button>
         </div>
         <details id="dashboardDisplayOptions" class="dashboard-display-options" open>
             <summary id="dashboardDisplayOptionsHeading" class="dashboard-display-options-summary">
@@ -163,6 +166,56 @@
         <div class="dashboard-bulk-actions-host" data-dashboard-bulk-actions-host="bottom"></div>
     </main>
     <div id="dashboardFloatingBulkActions" class="dashboard-floating-bulk-actions" hidden></div>
+    <div id="inboxChatLauncher" class="inbox-chat-launcher">
+        <button type="button" id="inboxChatBubble" class="floating-action inbox-chat-bubble"
+                aria-controls="inboxChatPanel" aria-expanded="false"
+                data-i18n-title="inboxChatTitle" data-i18n-aria-label="inboxChatTitle">
+            <span aria-hidden="true">✉</span>
+        </button>
+        <button type="button" id="inboxChatHide" class="inbox-chat-hide"
+                data-i18n-title="inboxChatHide" data-i18n-aria-label="inboxChatHide">×</button>
+    </div>
+    <section id="inboxChatPanel" class="inbox-chat-panel" role="dialog"
+             aria-labelledby="inboxChatTitle" hidden>
+        <header class="inbox-chat-header">
+            <h2 id="inboxChatTitle" data-i18n="inboxChatTitle"></h2>
+            <button type="button" id="inboxChatExpand" aria-pressed="false"
+                    data-i18n-title="inboxChatExpand" data-i18n-aria-label="inboxChatExpand">⤢</button>
+            <button type="button" id="inboxChatReset"
+                    data-i18n-title="inboxChatReset" data-i18n-aria-label="inboxChatReset">↻</button>
+            <button type="button" id="inboxChatClose"
+                    data-i18n-title="inboxChatClose" data-i18n-aria-label="inboxChatClose">×</button>
+        </header>
+        <div class="inbox-chat-options">
+            <label for="inboxChatScope" data-i18n="inboxChatScope"></label>
+            <select id="inboxChatScope">
+                <option value="all" data-i18n="inboxChatAll"></option>
+                <option value="filters" data-i18n="inboxChatFilters"></option>
+                <option value="selection" data-i18n="inboxChatSelection"></option>
+            </select>
+        </div>
+        <div id="inboxChatScroll" class="inbox-chat-scroll">
+            <div id="inboxChatIntro">
+                <p data-i18n="inboxChatLocalNotice"></p>
+                <div class="inbox-chat-starters">
+                    <button type="button" data-inbox-chat-starter="inboxChatStarterTopic"
+                            data-i18n="inboxChatStarterTopic"></button>
+                    <button type="button" data-inbox-chat-starter="inboxChatStarterReference"
+                            data-i18n="inboxChatStarterReference"></button>
+                    <button type="button" data-inbox-chat-starter="inboxChatStarterSender"
+                            data-i18n="inboxChatStarterSender"></button>
+                </div>
+            </div>
+            <div id="inboxChatTurns"></div>
+        </div>
+        <form id="inboxChatForm" class="inbox-chat-composer">
+            <p id="inboxChatStatus" role="status"></p>
+            <textarea id="inboxChatInput" rows="2" maxlength="400" required
+                      data-i18n-aria-label="inboxChatInput" data-i18n-placeholder="inboxChatInput"></textarea>
+            <button type="submit" id="inboxChatSend" data-i18n="inboxChatSend"></button>
+            <button type="button" id="inboxChatStop" data-i18n="inboxChatStop" hidden></button>
+        </form>
+    </section>
     <button type="button" id="scrollToTopButton" class="floating-action scroll-to-top" hidden
             data-i18n-title="scrollToTop" data-i18n-aria-label="scrollToTop">
         <span class="floating-action-icon" aria-hidden="true">↑</span>
@@ -283,6 +336,8 @@
     <script src="ScoreFeedbackEditor.js"></script>
     <script src="ScrollToTopComponent.js"></script>
     <script src="DashboardFeedbackComponent.js"></script>
+    <script src="InboxSearchService.js"></script>
+    <script src="DashboardInboxChat.js"></script>
     <script src="GlobalDashboardManager.js"></script>
     <script src="global-dashboard.js"></script>
 </body>

@@ -545,20 +545,28 @@ const GlobalDashboardManager = class {
         }
     }
 
-    /** Filter, sort, limit, and optionally preview the current header snapshot. */
-    async rebuildCurrentView() {
-        this.accounts = GlobalMailViewService.apply(this.sourceAccounts, {
-            viewMode: this.viewMode,
-            sortOrder: this.sortOrder,
-            limit: this.messageLimit,
-            combinedLimit: this.combinedMessageLimit,
-            selectedSenders: this.selectedSenderKeys,
+    /** Snapshot the active filters without the dashboard's display limits. */
+    searchFilters() {
+        return {
+            includeRead: this.includeRead,
+            selectedSenders: this.selectedSenderKeys && [...this.selectedSenderKeys],
             fromDate: this.dateFrom,
             toDate: this.dateTo,
             aiStatusFilter: this.aiStatusFilter,
             importanceMinimum: this.importanceMinimum,
             spamMinimum: this.spamMinimum,
-            riskMinimum: this.riskMinimum,
+            riskMinimum: this.riskMinimum
+        };
+    }
+
+    /** Filter, sort, limit, and optionally preview the current header snapshot. */
+    async rebuildCurrentView() {
+        this.accounts = GlobalMailViewService.apply(this.sourceAccounts, {
+            ...this.searchFilters(),
+            viewMode: this.viewMode,
+            sortOrder: this.sortOrder,
+            limit: this.messageLimit,
+            combinedLimit: this.combinedMessageLimit,
             language: I18n.getLanguage()
         });
         if (this.previewEnabled) {
@@ -989,6 +997,7 @@ const GlobalDashboardManager = class {
         }
         const total = visibleIds.size;
         const selected = this.selectedMessageIds.size;
+        this.inboxChat?.syncControls();
         this.bulkActionsComponent.update({ busy: this.busy, total, selected });
         for (const element of this.elements.accounts.querySelectorAll(
             '.dashboard-message-select, .dashboard-message-action, .dashboard-preview-control'
