@@ -3,7 +3,7 @@
 > [Deutsche Version](atn-submission.de.md)
 
 This document contains copy-ready listing and reviewer information for the
-current submission of AI Mail Assistant for Thunderbird 3.13.0. Keep the
+current submission of AI Mail Assistant for Thunderbird 3.13.1. Keep the
 listing synchronized with `PRIVACY.md` whenever providers or data categories
 change.
 
@@ -17,7 +17,7 @@ Official references:
 
 - Name: `AI Mail Assistant for Thunderbird`
 - Extension ID: `thunderbird-ai@felicitas-wisdom.com`
-- Version: `3.13.0`
+- Version: `3.13.1`
 - Minimum Thunderbird: `128.0`
 - Recommended primary category: `Message and News Reading`
 - Recommended secondary category, if available: `Message Composition`
@@ -133,15 +133,15 @@ advertised platform.
    macOS installers are outside the ATN submission and must not be uploaded.
 3. Sign in to the Thunderbird Add-ons Developer Hub, open **My Add-ons → AI Mail
    Assistant → Upload New Version**, and upload
-   `artifacts/thunderbird-ai-3.13.0.xpi`.
-4. Add the copy-ready 3.13.0 version notes below. Existing listing identity,
+   `artifacts/thunderbird-ai-3.13.1.xpi`.
+4. Add the copy-ready 3.13.1 version notes below. Existing listing identity,
    categories, license, screenshots, and privacy text need changes only when the
    corresponding product behavior or disclosure changed.
 5. Review the synthetic-data screenshots and replace only outdated views. Never
    expose account addresses, message content, or provider credentials.
 6. Answer **Yes** to the source-code question because the build flattens two
    source trees into the XPI. Attach
-   `artifacts/thunderbird-ai-3.13.0-atn-source.zip` and the build instructions
+   `artifacts/thunderbird-ai-3.13.1-atn-source.zip` and the build instructions
    from `ATN_SOURCE_BUILD.md`; the source itself remains readable and contains
    no minified or bundled third-party code.
 7. Put the functional test notes below and a temporary low-limit reviewer API
@@ -152,15 +152,12 @@ advertised platform.
 9. After approval, install once from the public listing in a clean profile,
    verify update identity and core actions, then revoke the temporary key.
 
-## Version 3.13.0 notes
+## Version 3.13.1 notes
 
-Inbox Chat searches across accounts, including read emails and messages beyond
-the dashboard display limit. Users can review and approve an AI answer from
-up to five verified excerpts. Answers link to their source emails.
-
-Explicit dashboard analysis can save searchable topic hints in the local
-profile. Search works with no prior analysis. Users can clear the hints from
-Inbox Chat while keeping their scores and corrections.
+The dashboard's technical delete diagnostic starts collapsed after a clean
+success. It opens automatically when Thunderbird reports an error or the
+dashboard finds that some selected messages remain. Reviewers can test the
+success path by deleting two synthetic messages together.
 
 The store build uses direct HTTPS for custom AI endpoints and rejects redirects.
 The source also supports an explicitly selected self-distributed `-local-ai`
@@ -219,8 +216,8 @@ that warning separately from the 60 reviewed compatibility findings.
 
 ## Reviewer notes
 
-1. Upload `artifacts/thunderbird-ai-3.13.0.xpi` as the listed extension update.
-2. Attach `artifacts/thunderbird-ai-3.13.0-atn-source.zip` as source code.
+1. Upload `artifacts/thunderbird-ai-3.13.1.xpi` as the listed extension update.
+2. Attach `artifacts/thunderbird-ai-3.13.1-atn-source.zip` as source code.
 3. The source archive contains `ATN_SOURCE_BUILD.md` with a no-network XPI build.
 4. Test on Thunderbird 128 or newer with a synthetic email account and synthetic
    messages only.

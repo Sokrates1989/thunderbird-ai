@@ -59,6 +59,12 @@ Each preview links to the original-resolution image.
   </tr>
 </table>
 
+## Release 3.13.1 scope
+
+The dashboard opens the technical delete diagnostic automatically when a
+deletion fails or some selected messages remain. After a successful deletion
+with no technical error, the diagnostic starts collapsed and can be opened manually.
+
 ## Release 3.13.0 scope
 
 Open **Inbox Chat** from the inbox dashboard to search across accounts,

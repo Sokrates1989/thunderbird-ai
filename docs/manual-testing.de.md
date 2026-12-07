@@ -139,7 +139,9 @@ entsteht.
 
 18. Einzel- und Mehrfachlöschen zunächst abbrechen und danach mit entbehrlichen
     Mails bestätigen. Erfolg erst nach nachgewiesener Entfernung anzeigen;
-    Diagnosen enthalten keine Mail-Inhalte oder internen IDs.
+    Diagnosen enthalten keine Mail-Inhalte oder internen IDs. Nach einem
+    erfolgreichen Vorgang ohne Fehler ist die technische Löschdiagnose
+    eingeklappt. Sie öffnet sich bei Fehlern oder unvollständiger Löschung.
 19. Jährliche Thunderbird-Archive konfigurieren und Mails verschiedener Jahre
     und Konten prüfen. Konto- und Identitätseinstellungen bestimmen jedes Ziel.
 20. **Archivordner prüfen** darf nur von Thunderbird gekennzeichnete Archive
@@ -286,7 +288,7 @@ entsteht.
     verschwinden, sobald eine vollständige Leiste sichtbar oder die Auswahl leer
     ist; während einer laufenden Aktion bleibt er sichtbar, aber deaktiviert.
 
-Das Einzelmail-Popup muss Version 3.13.0 anzeigen. Das Dashboard verwendet den
+Das Einzelmail-Popup muss Version 3.13.1 anzeigen. Das Dashboard verwendet den
 Ungelesen-Status als Standard-Kandidatenfilter; **Gelesene Nachrichten
 einbeziehen** erweitert den Bestand nur für die aktuelle Thunderbird-Sitzung.
 Analysen außerhalb des Dashboards erzeugen nicht automatisch einen

@@ -302,7 +302,7 @@ function loadDeleteComponent(services = {}) {
         dashboardResultSymbol: { textContent: '' },
         dashboardResultTitle: { textContent: '' },
         dashboardResultMessage: { textContent: '' },
-        dashboardResultDiagnosticSection: { hidden: false },
+        dashboardResultDiagnosticSection: { hidden: false, open: false },
         dashboardResultDiagnostic: { textContent: '' }
     };
     const context = createContext({
@@ -2143,6 +2143,7 @@ test('reopening the dashboard reconciles a completed background deletion', async
     assert.deepEqual(statuses, []);
     assert.equal(elements.dashboardResultDialog.showModalCalled, true);
     assert.equal(elements.dashboardResultDialog.dataset.type, 'success');
+    assert.equal(elements.dashboardResultDiagnosticSection.open, false);
     assert.equal(
         elements.dashboardResultMessage.textContent,
         'dashboardTrashRestoredSuccess:{"count":1}'
@@ -2151,6 +2152,34 @@ test('reopening the dashboard reconciles a completed background deletion', async
     elements.dashboardResultDialog.closeListener();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(saved.at(-1).resultAcknowledged, true);
+});
+
+test('delete diagnostics expand for failures and partial deletions, then collapse for a clean success', () => {
+    const { Component, elements } = loadDeleteComponent();
+    const component = new Component({ formatDate: value => value, remainingMessageIds: () => [], setStatus() {} });
+    const details = elements.dashboardResultDiagnosticSection;
+
+    component.showResult('Could not delete all messages.', 'error', {
+        state: 'unconfirmed', messageCount: 2, messageIds: [9]
+    });
+    assert.equal(details.open, true);
+
+    component.showResult('Delete request failed.', 'error', {
+        state: 'failed', technicalError: 'Synthetic delete error'
+    });
+    assert.equal(details.open, true);
+
+    component.showResult('Both messages were eventually deleted.', 'success', {
+        state: 'verified', technicalError: 'The background request initially timed out'
+    });
+    assert.equal(details.open, true);
+
+    component.showResult('Both messages deleted.', 'success', {
+        state: 'verified', code: 'DELETE_VERIFIED', messageCount: 2, messageIds: []
+    });
+    assert.equal(details.open, false);
+    assert.equal(details.hidden, false);
+    assert.match(elements.dashboardResultDiagnostic.textContent, /DELETE_VERIFIED/u);
 });
 
 test('archive success uses the prominent result dialog without a delete diagnostic', async () => {
@@ -2172,6 +2201,7 @@ test('archive success uses the prominent result dialog without a delete diagnost
     );
     assert.equal(elements.dashboardResultMessage.textContent, 'Archived messages: 2.');
     assert.equal(elements.dashboardResultDiagnosticSection.hidden, true);
+    assert.equal(elements.dashboardResultDiagnosticSection.open, false);
     assert.equal(elements.dashboardResultDiagnostic.textContent, '');
 });
 

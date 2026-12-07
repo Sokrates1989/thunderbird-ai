@@ -126,7 +126,9 @@ anchor and verify it does not create a related result.
 
 18. Cancel and confirm single and bulk deletion using disposable mail. Success
     appears only after refresh proves removal; background diagnostics contain no
-    email content or internal message IDs.
+    email content or internal message IDs. The technical delete diagnostic
+    starts collapsed after a clean success and opens automatically for an
+    error or incomplete deletion.
 19. Configure Thunderbird yearly archives and test messages from different
     years/accounts. Native account/identity settings must control each target.
 20. Run **Check archive folders** and confirm only Thunderbird-designated
@@ -256,7 +258,7 @@ anchor and verify it does not create a related result.
     soon as either complete bar is visible or the selection becomes empty; its
     buttons must remain visible but disabled while an action is running.
 
-The single-message popup must show version 3.13.0. The dashboard uses unread
+The single-message popup must show version 3.13.1. The dashboard uses unread
 status as its default candidate filter; **Include read messages** broadens that
 scope only for the current Thunderbird session. Analysis performed outside the
 dashboard does not automatically create a dashboard score record.

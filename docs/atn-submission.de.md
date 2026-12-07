@@ -3,7 +3,7 @@
 > [English version](atn-submission.md)
 
 Dieses Dokument enthält direkt verwendbare Listing- und Reviewer-Informationen
-für die aktuelle Einreichung von AI Mail Assistant for Thunderbird 3.13.0. Bei
+für die aktuelle Einreichung von AI Mail Assistant for Thunderbird 3.13.1. Bei
 Änderungen an Anbietern oder Datenkategorien muss es mit
 `PRIVACY.de.md` synchron bleiben.
 
@@ -17,7 +17,7 @@ Offizielle Referenzen:
 
 - Name: `AI Mail Assistant for Thunderbird`
 - Erweiterungs-ID: `thunderbird-ai@felicitas-wisdom.com`
-- Version: `3.13.0`
+- Version: `3.13.1`
 - Minimales Thunderbird: `128.0`
 - Empfohlene Hauptkategorie: `Message and News Reading`
 - Empfohlene Nebenkategorie, falls verfügbar: `Message Composition`
@@ -119,15 +119,15 @@ Wegwerf-Thunderbird-Profil auf jeder beworbenen Plattform erfolgen.
    hochgeladen werden.
 3. Im Thunderbird-Add-ons-Entwicklerbereich **Meine Add-ons → AI Mail Assistant
    → Neue Version hochladen** öffnen und
-   `artifacts/thunderbird-ai-3.13.0.xpi` hochladen.
-4. Die unten vorbereiteten Versionshinweise für 3.13.0 eintragen. Vorhandene
+   `artifacts/thunderbird-ai-3.13.1.xpi` hochladen.
+4. Die unten vorbereiteten Versionshinweise für 3.13.1 eintragen. Vorhandene
    Listing-Identität, Kategorien, Lizenz, Screenshots und Datenschutzerklärung
    müssen nur geändert werden, wenn sich das jeweilige Verhalten oder die
    Offenlegung geändert hat.
 5. Screenshots mit synthetischen Daten prüfen und nur veraltete Ansichten
    ersetzen. Keine Kontoadressen, Nachrichteninhalte oder Zugangsdaten zeigen.
 6. Die Quellcode-Frage mit **Ja** beantworten, weil der Build zwei Quellbäume im
-   XPI-Stamm zusammenführt. `artifacts/thunderbird-ai-3.13.0-atn-source.zip` und
+   XPI-Stamm zusammenführt. `artifacts/thunderbird-ai-3.13.1-atn-source.zip` und
    die Build-Anleitung aus `ATN_SOURCE_BUILD.de.md` anhängen; der Quellcode
    bleibt lesbar und enthält keinen minifizierten oder gebündelten Drittcode.
 7. Die folgenden Funktionstests und einen temporären, niedrig limitierten
@@ -141,16 +141,13 @@ Wegwerf-Thunderbird-Profil auf jeder beworbenen Plattform erfolgen.
    installieren, Update-Identität und Kernaktionen prüfen und den temporären
    Schlüssel widerrufen.
 
-## Versionshinweise 3.13.0
+## Versionshinweise 3.13.1
 
-Der Posteingangs-Chat durchsucht mehrere Konten, einschließlich gelesener
-Nachrichten und Treffer jenseits des Anzeigelimits. Nach Prüfung und
-Bestätigung kann die AI aus bis zu fünf geprüften Auszügen antworten. Die
-Antworten verweisen auf die Originalnachrichten.
-
-Eine ausdrücklich gestartete Übersichtsanalyse kann Themenhinweise im
-lokalen Profil speichern. Die Suche funktioniert ohne Voranalyse. Hinweise
-lassen sich im Chat löschen, während Bewertungen und Korrekturen erhalten bleiben.
+Nach einem erfolgreichen Löschvorgang ohne Fehler bleibt die technische
+Löschdiagnose eingeklappt. Sie öffnet sich automatisch, wenn Thunderbird einen
+Fehler meldet oder ausgewählte Nachrichten in der Übersicht verbleiben. Den
+Erfolgsfall können Reviewer prüfen, indem sie zwei synthetische Nachrichten
+gemeinsam löschen.
 
 Der Store-Build verwendet für individuelle AI-Endpunkte direkte HTTPS-URLs und
 weist Umleitungen ab. Der Quellcode unterstützt außerdem einen ausdrücklich
@@ -214,8 +211,8 @@ getrennt von den 60 geprüften Kompatibilitätsfunden aus.
 
 ## Reviewer-Hinweise
 
-1. `artifacts/thunderbird-ai-3.13.0.xpi` als Update der gelisteten Erweiterung hochladen.
-2. `artifacts/thunderbird-ai-3.13.0-atn-source.zip` als Quellcode anhängen.
+1. `artifacts/thunderbird-ai-3.13.1.xpi` als Update der gelisteten Erweiterung hochladen.
+2. `artifacts/thunderbird-ai-3.13.1-atn-source.zip` als Quellcode anhängen.
 3. Das Quellarchiv enthält `ATN_SOURCE_BUILD.de.md` mit einem netzwerkfreien
    XPI-Build.
 4. Thunderbird 128 oder neuer mit synthetischem Konto und Nachrichten verwenden.

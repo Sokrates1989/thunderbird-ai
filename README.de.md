@@ -62,6 +62,13 @@ Jede Vorschau öffnet beim Anklicken das Bild in seiner Originalauflösung.
   </tr>
 </table>
 
+## Umfang von Release 3.13.1
+
+Die Übersicht öffnet die technische Löschdiagnose automatisch, wenn beim
+Löschen ein Fehler auftritt oder ausgewählte Nachrichten übrig bleiben. Nach
+einem erfolgreichen Löschvorgang ohne technischen Fehler bleibt die Diagnose
+eingeklappt und kann manuell geöffnet werden.
+
 ## Umfang von Release 3.13.0
 
 Öffne den **Posteingangs-Chat** in der Posteingangsübersicht, um über alle
@@ -418,7 +425,7 @@ nichts.
 
 44. Mindestens eine Dashboard-Nachricht auswählen und so scrollen, dass weder die obere noch die untere Sammelaktionsleiste sichtbar ist. Rechts muss ein schwebender Stapel mit Auswahlanzahl sowie denselben fünf Symbolen, Farben und Aktionen für **Unbewertete Auswahl analysieren**, **Auswahl neu bewerten**, **Ausgewählte als gelesen markieren**, **Ausgewählte archivieren** und **Ausgewählte löschen** erscheinen. Hover und Tastaturfokus müssen den lokalisierten Aktionsnamen zeigen. Sobald eine vollständige Sammelaktionsleiste sichtbar wird oder die Auswahl leer ist, muss der Stapel verschwinden; während einer laufenden Aktion müssen seine Schaltflächen deaktiviert sein.
 
-Im Einzelmail-Popup wird die aktive Add-on-Version unter dem Betreff angezeigt. Nach dem Update muss dort **Version 3.13.0** stehen. Das Dashboard zeigt standardmäßig ungelesene Nachrichten. **Gelesene Nachrichten einbeziehen** erweitert die Ansicht für die aktuelle Thunderbird-Sitzung. Die lokal gespeicherten Bewertungen der Dashboard-Analyse erlauben den Filter **Nur nicht analysierte**. Außerhalb der Übersicht analysierte Nachrichten erhalten dadurch keine Dashboard-Markierung.
+Im Einzelmail-Popup wird die aktive Add-on-Version unter dem Betreff angezeigt. Nach dem Update muss dort **Version 3.13.1** stehen. Das Dashboard zeigt standardmäßig ungelesene Nachrichten. **Gelesene Nachrichten einbeziehen** erweitert die Ansicht für die aktuelle Thunderbird-Sitzung. Die lokal gespeicherten Bewertungen der Dashboard-Analyse erlauben den Filter **Nur nicht analysierte**. Außerhalb der Übersicht analysierte Nachrichten erhalten dadurch keine Dashboard-Markierung.
 
 Die Einstellungen enthalten eine **Support- und Speicherdiagnose**. Sie zeigt Hintergrundstart, Abhängigkeitsstatus, Laufzeiten und eine inhaltsfreie Prüfung lokaler Einstellungsdaten. API-Schlüssel werden ausschließlich als „vorhanden/nicht vorhanden“ gemeldet. Kann der Hintergrunddienst nicht starten, werden vorhandene Einstellungen lokal und schreibgeschützt dargestellt; Speichern und Zurücksetzen bleiben bis zu einem erfolgreichen Start deaktiviert.
 

@@ -125,6 +125,8 @@ const DashboardDeleteComponent = class {
         ));
         this.elements.resultMessage.textContent = message;
         this.elements.resultDiagnostic.hidden = !showDiagnostic;
+        this.elements.resultDiagnostic.open = showDiagnostic
+            && (resultType === 'error' || Boolean(this.activeResultDiagnostic?.technicalError));
         this.elements.resultDetails.textContent = showDiagnostic && this.activeResultDiagnostic
             ? this.format(this.activeResultDiagnostic)
             : '';
