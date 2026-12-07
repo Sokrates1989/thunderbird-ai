@@ -662,12 +662,14 @@ const GlobalDashboardManager = class {
 
     /** Delegate one message row while retaining dashboard state ownership. */
     renderMessage(message) {
-        return this.messageComponent.render(message, {
+        const row = this.messageComponent.render(message, {
             selected: this.selectedMessageIds.has(message.id),
             busy: this.busy,
             ...this.previewController.optionsFor(message),
             showAccount: this.accounts.length === 1 && this.accounts[0].combined === true
         });
+        row.setAttribute('data-inbox-message-id', String(message.id));
+        return row;
     }
 
     /** Apply one row checkbox change to the shared visible selection. */
@@ -997,7 +999,7 @@ const GlobalDashboardManager = class {
         }
         const total = visibleIds.size;
         const selected = this.selectedMessageIds.size;
-        this.inboxChat?.syncControls();
+        this.inboxChat?.viewChanged();
         this.bulkActionsComponent.update({ busy: this.busy, total, selected });
         for (const element of this.elements.accounts.querySelectorAll(
             '.dashboard-message-select, .dashboard-message-action, .dashboard-preview-control'

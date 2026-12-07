@@ -8,6 +8,13 @@ AI Mail Assistant for Thunderbird does not automatically analyze opened email. N
 
 ## Data sent to the selected AI provider
 
+For an Inbox Chat answer, the dashboard shows the configured provider and the
+proposed sources. Only after you select **Send to AI** does the add-on send
+your question, the previous question for a follow-up, and the subject, sender,
+date and short excerpts from at most five matching emails. The request uses
+temporary source references. It excludes attachment data, mailbox identifiers
+and unrelated messages. The provider may charge for the request.
+
 Depending on the chosen action, the add-on sends the email subject, sender, readable message text, attachment names, the current reply draft, and the user's editing instruction directly from Thunderbird to the AI provider selected in Settings. Dashboard scoring can additionally send bounded aggregate spam signals and up to five locally stored correction examples. The supported built-in providers and destinations are:
 
 - OpenAI at `https://api.openai.com/` using the Responses API with `store: false`;
@@ -25,9 +32,9 @@ API keys are supplied by the user, stored in Thunderbird's local extension stora
 Inbox Chat searches subjects, senders, dates and readable message bodies in
 Thunderbird when the user submits a search. The default scope includes read and
 unread messages in all supported inboxes. Thunderbird may fetch uncached
-messages from the configured mail server. Search terms and results stay in
-the open dashboard and are cleared when it closes. Inbox Chat's local search
-does not transmit mail or search terms to an AI provider.
+messages from the configured mail server. The add-on keeps the Inbox Chat
+conversation in the open dashboard and discards it when the dashboard closes.
+Inbox Chat's local search does not transmit mail or search terms to an AI provider.
 
 Settings, AI results, usage estimates, dashboard scores, and explicitly saved correction references are stored in the local Thunderbird profile. Correction references may contain a bounded email excerpt and attachment names. Dashboard previews and searches for similar messages operate locally. The settings page provides controls to inspect or remove stored correction references and related local data.
 

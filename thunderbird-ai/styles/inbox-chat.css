@@ -179,6 +179,51 @@
     border-inline-start: 2px solid #288cdd;
 }
 
+.inbox-chat-answer,
+.inbox-chat-source-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.inbox-chat-source-status:empty {
+    display: none;
+}
+
+.inbox-chat-answer p,
+.inbox-chat-answer ul {
+    flex: 0 0 100%;
+}
+
+.inbox-chat-answer:empty {
+    display: none;
+}
+
+.inbox-chat-answer-text,
+.inbox-chat-mail-preview {
+    white-space: pre-wrap;
+}
+
+.inbox-chat-panel .inbox-chat-citation {
+    margin-inline: 2px;
+    padding: 1px 5px;
+    color: LinkText;
+}
+
+.inbox-chat-source-actions {
+    margin-block: 6px;
+}
+
+.inbox-chat-source:focus {
+    outline: 2px solid #45a5ed;
+    outline-offset: -2px;
+}
+
+.inbox-chat-overview-result {
+    padding: 12px;
+}
+
 .inbox-chat-composer {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

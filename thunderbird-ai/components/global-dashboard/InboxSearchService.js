@@ -214,12 +214,42 @@ const InboxSearchService = {
 
     /** Open a verified search result as a user-initiated Thunderbird action. */
     async open(hit) {
-        const current = await browser.messages.get(hit.id);
-        if (!this.isCurrent(current, hit.message, hit.accountId)) {
+        if (!await this.current(hit)) {
             return false;
         }
         await GlobalMailService.openInTab(hit.id);
         return true;
+    },
+
+    /** Resolve the exact, still-valid target of a locally generated search card. */
+    async current(hit) {
+        const current = await GlobalMailService.mailApiCall(
+            () => browser.messages.get(hit.id), 'inbox-search-source'
+        );
+        return this.isCurrent(current, hit.message, hit.accountId) ? current : null;
+    },
+
+    /** Bound a user-requested local preview without including it in provider data. */
+    async preview(hit) {
+        if (!await this.current(hit)) {
+            return null;
+        }
+        const body = await GlobalMailService.mailApiCall(
+            () => MessageService.getMessageContent(hit.id), 'inbox-search-preview'
+        );
+        return await this.current(hit) ? body.slice(0, 3000) : null;
+    },
+
+    /** Recheck previous citations against the live mailbox and the unchanged scope. */
+    async followUp(options, hits) {
+        const { messages, failedAccounts } = await this.candidates(options);
+        options.signal.throwIfAborted();
+        const eligible = new Map(messages.map(({ message }) => [message.id, message]));
+        const results = hits.filter(hit => this.isCurrent(eligible.get(hit.id), hit.message, hit.accountId));
+        return {
+            total: hits.length, checked: hits.length, unavailable: hits.length - results.length,
+            failedAccounts, matches: results.length, results, stopped: false
+        };
     }
 };
 

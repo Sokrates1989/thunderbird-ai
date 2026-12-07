@@ -24,6 +24,15 @@ Thunderbird behavior that mocks cannot prove.
    mode. Verify the bubble and existing floating controls, Enter and
    Shift+Enter, Escape and focus return. Check the German and English labels.
    Search works without an AI account. Thunderbird may fetch uncached mail from its mail server.
+6. With a controlled test provider, search for synthetic mail and select
+   **Get an AI answer**. Check the provider, scope and source titles. Choose
+   **Keep local results** and confirm the provider received no request. Repeat
+   and select **Send to AI**. The test provider should receive at most five
+   short source excerpts and the relevant question text.
+7. Click a citation, then **Show in dashboard** for a message beyond the
+   display cap. **Back to overview** should restore scroll position and
+   preserve filters, limits and selection. Use **Ask a follow-up** to work
+   from the cited sources. Switch scope and verify a new conversation starts.
 
 ## Dashboard loading and views
 

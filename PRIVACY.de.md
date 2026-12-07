@@ -38,15 +38,24 @@ Support-Diagnosen enthalten keine Schlüssel. Die Berechtigung für einen
 individuellen Host wird erst beim Speichern oder Testen dieses Endpunkts
 angefordert.
 
+## Posteingangs-Chat und AI-Antworten
+
+Für eine AI-Antwort zeigt die Übersicht den eingerichteten Anbieter und die
+vorgesehenen Quellen an. Erst nach **An AI senden** überträgt das Add-on deine
+Frage, bei Rückfragen die vorherige Frage sowie Betreff, Absender, Datum und
+kurze Auszüge aus höchstens fünf passenden E-Mails. Die Anfrage verwendet
+vorübergehende Quellenverweise. Anhangsdaten, Postfachkennungen und unbeteiligte
+Nachrichten bleiben ausgeschlossen. Der Anbieter kann für Anfragen Kosten berechnen.
+
 ## Lokale Daten
 
 Der Posteingangs-Chat durchsucht Betreff, Absender, Datum und lesbare
 Nachrichtentexte in Thunderbird, sobald eine Suche abgesendet wird. Der
 Standardsuchbereich umfasst alle gelesenen und ungelesenen Nachrichten in den
 unterstützten Posteingängen. Thunderbird kann fehlende Nachrichten vom
-eingerichteten Mailserver abrufen. Suchbegriffe und Treffer bleiben in der
-geöffneten Übersicht und werden beim Schließen verworfen. Die lokale Suche
-des Posteingangs-Chats überträgt keine E-Mails oder Suchbegriffe an einen AI-Anbieter.
+eingerichteten Mailserver abrufen. Das Add-on hält den Chatverlauf in der
+geöffneten Übersicht und verwirft ihn beim Schließen. Die lokale Suche des
+Posteingangs-Chats überträgt keine E-Mails oder Suchbegriffe an einen AI-Anbieter.
 
 Einstellungen, AI-Ergebnisse, Nutzungsschätzungen, Dashboard-Scores und
 ausdrücklich gespeicherte Korrekturreferenzen liegen im lokalen

@@ -1,7 +1,7 @@
 /** Provider-independent AI task client with bounded retries and email prompts. */
 const OpenAIService = {
-    async getSettings() {
-        const settings = await StorageManager.getSettings();
+    async getSettings(options = {}) {
+        const settings = await StorageManager.getSettings(options);
         const configuration = globalThis.AIProviderService.normalizeConfiguration(
             settings.aiProvider,
             settings.providerConfig
@@ -408,7 +408,9 @@ const OpenAIService = {
 
     /** Send one stateless request with bounded retries for classified transient failures. */
     async request(task, payload, overrides = {}) {
-        const settings = await this.getSettings();
+        const { signal } = overrides;
+        signal?.throwIfAborted();
+        const settings = await this.getSettings({ migrate: !signal });
         const configuration = overrides.configuration
             ? globalThis.AIProviderService.normalizeConfiguration(
                 overrides.configuration.provider,
@@ -429,12 +431,13 @@ const OpenAIService = {
         let attempts = 0;
         const result = await RetryService.run(
             async attempt => {
+                signal?.throwIfAborted();
                 attempts = attempt;
-                return this.performRequest(configuration, model, profile, payload);
+                return this.performRequest(configuration, model, profile, payload, signal);
             },
             {
                 maxAttempts: CONFIG.AI.REQUEST_MAX_ATTEMPTS,
-                shouldRetry: error => this.shouldRetryRequest(error),
+                shouldRetry: error => !signal?.aborted && this.shouldRetryRequest(error),
                 delayMs: (error, attempt) => this.requestRetryDelay(error, attempt),
                 onRetry: (error, attempt, delayMs) => {
                     console.warn('Retrying transient AI provider request.', {
@@ -451,8 +454,11 @@ const OpenAIService = {
     },
 
     /** Perform exactly one provider request with its own timeout controller. */
-    async performRequest(configuration, model, profile, payload) {
+    async performRequest(configuration, model, profile, payload, signal) {
+        signal?.throwIfAborted();
         const controller = new AbortController();
+        const cancel = () => controller.abort(signal.reason);
+        signal?.addEventListener('abort', cancel, { once: true });
         const timeout = setTimeout(() => controller.abort(), CONFIG.UI.LOADING_TIMEOUT);
         const customEndpoint = configuration.provider === 'custom';
 
@@ -473,6 +479,7 @@ const OpenAIService = {
                     body: JSON.stringify(providerRequest.body)
                 });
             } catch (error) {
+                signal?.throwIfAborted();
                 if (error?.name === 'AbortError') {
                     throw this.createRequestError('apiTimeout', {}, {
                         retryable: true,
@@ -494,6 +501,7 @@ const OpenAIService = {
             }
 
             const data = await response.json().catch(() => null);
+            signal?.throwIfAborted();
             const parsed = globalThis.AIProviderService.parseResponse(configuration, data, model);
             if (!parsed.content) {
                 throw this.createRequestError('apiNoOutput');
@@ -510,6 +518,7 @@ const OpenAIService = {
             return { content: parsed.content, usedApi: true, model: parsed.model };
         } finally {
             clearTimeout(timeout);
+            signal?.removeEventListener('abort', cancel);
         }
     },
 

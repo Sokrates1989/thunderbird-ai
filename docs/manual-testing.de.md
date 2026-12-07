@@ -28,6 +28,17 @@ Prüfebene; diese Liste deckt Thunderbird-Verhalten ab, das Mocks nicht belegen.
    Schaltflächen sowie Eingabetaste, Umschalt+Eingabetaste, Escape und
    Fokusrückgabe prüfen. Deutsche und englische Texte prüfen. Die Suche
    funktioniert ohne AI-Konto. Thunderbird kann fehlende Texte vom Mailserver abrufen.
+6. Mit einem kontrollierten Testanbieter nach synthetischen E-Mails suchen
+   und **AI-Antwort anfragen** wählen. Anbieter, Suchbereich und Betreffe
+   prüfen. **Lokale Treffer behalten** wählen und prüfen, dass der Anbieter
+   keine Anfrage erhalten hat. Anschließend wiederholen und **An AI senden**
+   wählen. Der Anbieter soll höchstens fünf kurze Auszüge und die relevanten
+   Fragen erhalten.
+7. Einen Quellenverweis anklicken und eine E-Mail außerhalb des Anzeigelimits
+   **In der Übersicht anzeigen**. **Zurück zur Übersicht** soll die Scrollposition
+   wiederherstellen und Filter, Limits und Auswahl erhalten. **Rückfrage stellen**
+   soll auf die zitierten Quellen zurückgreifen. Ein Wechsel des Suchbereichs
+   beginnt einen neuen Chat.
 
 ## Dashboard-Laden und Ansichten
 

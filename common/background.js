@@ -45,6 +45,7 @@ class ThunderbirdAI {
 
     setupEventListeners() {
         browser.runtime.onMessage.addListener((request, sender) => this.handleMessage(request, sender));
+        browser.runtime.onConnect?.addListener(port => InboxChatAnswer.connect(port));
         browser.menus.onClicked.addListener((info, tab) => this.handleMenuClick(info, tab));
         browser.action.onClicked.addListener(tab => {
             void this.openDashboardFromToolbar(tab);

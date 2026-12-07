@@ -1,10 +1,12 @@
 # Inbox Chat for the Inbox dashboard
 
-[Deutsche Fassung](posteingangs-chat.de.md) · Proposed on 7 December 2026 · Slice 1 implemented
+[Deutsche Fassung](posteingangs-chat.de.md) · Proposed on 7 December 2026 · Slices 1 and 2 implemented
 
-**Scope.** The dashboard chat searches all inboxes in Thunderbird, including read mail. Users can narrow the scope. The AI answer and excerpt transfer are planned for slice 2. This plan covers the add-on.
+**Scope.** The dashboard chat searches all inboxes in Thunderbird, including read mail. Users can narrow the scope and request a cited AI answer after reviewing the provider and proposed sources. This plan covers the add-on.
 
-**Slice 1 status.** The user authorized implementation of the panel and local search. It includes a cancellable body scan, search coverage, original excerpts and opening verified sources in Thunderbird. Both preview XPIs passed an offline Thunderbird 153.8.0 test with 222 synthetic messages on two accounts. The body-only match was read and outside the 20 visible rows. Current filters excluded it, and clicking its source opened a separate message tab. The packaged store linter reported 0 actionable warnings and 59 reviewed compatibility warnings. The two added warnings cover uses of the documented `messages.get` method to verify message identity. Manual visual acceptance and slices 2 and 3 remain open.
+**Slice 1 status.** Both preview XPIs passed an offline Thunderbird 153.8.0 test with 222 synthetic messages on two accounts. The body-only match was read and outside the 20 visible rows. Current filters excluded it, and clicking its source opened a separate message tab. The packaged store linter reported 0 actionable warnings and 59 reviewed compatibility warnings.
+
+**Slice 2 status.** The dashboard asks for approval before sending the current question and up to five verified excerpts to the selected provider. Source cards support preview, open, summary, reply suggestion and single-email chat. Follow-ups use the prior answer's sources within the same scope. The local search and answer workflow passed in Thunderbird 153.8.0 with a loopback mock provider in the Local AI preview. The Store preview blocked the same HTTP provider and kept the local results. All 268 automated tests passed. The Store linter reported 0 actionable warnings and 60 reviewed compatibility warnings, including one added `messages.get` call to verify source identity. Manual visual acceptance and slice 3 remain open.
 
 ## What the user sees
 

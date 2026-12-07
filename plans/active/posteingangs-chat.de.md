@@ -1,10 +1,12 @@
 # Posteingangs-Chat für die Posteingangsübersicht
 
-[English version](posteingangs-chat.md) · Vorschlag vom 7. Dezember 2026 · Meilenstein 1 umgesetzt
+[English version](posteingangs-chat.md) · Vorschlag vom 7. Dezember 2026 · Meilensteine 1 und 2 umgesetzt
 
-**Umfang.** Der Chat durchsucht in Thunderbird alle Posteingänge einschließlich gelesener Nachrichten. Nutzer können den Suchbereich eingrenzen. Die AI-Antwort und die Übertragung von Auszügen sind für Meilenstein 2 vorgesehen. Der Plan betrifft das Add-on.
+**Umfang.** Der Chat durchsucht in Thunderbird alle Posteingänge einschließlich gelesener Nachrichten. Nutzer können den Suchbereich eingrenzen und nach Prüfung des Anbieters und der vorgesehenen Quellen eine AI-Antwort mit Quellenverweisen anfordern. Der Plan betrifft das Add-on.
 
-**Stand von Meilenstein 1.** Der Nutzer hat die Umsetzung des Chatfensters und der lokalen Suche freigegeben. Dazu gehören die abbrechbare Textsuche, Angaben zur Suchabdeckung, Originalauszüge und das Öffnen geprüfter Quellen in Thunderbird. Beide Vorschau-XPIs bestanden einen Offline-Test in Thunderbird 153.8.0 mit 222 synthetischen Nachrichten in zwei Konten. Der Treffer stand nur im Text einer gelesenen E-Mail und lag außerhalb der 20 sichtbaren Zeilen. Die aktuellen Filter schlossen die Nachricht aus. Ein Klick auf die Quelle öffnete einen separaten Nachrichtentab. Der Linter für das Store-Paket meldete 0 zu behebende und 59 geprüfte Kompatibilitätswarnungen. Die zwei zusätzlichen Warnungen betreffen Aufrufe der dokumentierten Methode `messages.get` zur Prüfung der Nachrichtenidentität. Die visuelle Abnahme und die Meilensteine 2 und 3 sind noch offen.
+**Stand von Meilenstein 1.** Beide Vorschau-XPIs bestanden einen Offline-Test in Thunderbird 153.8.0 mit 222 synthetischen Nachrichten in zwei Konten. Der Treffer stand nur im Text einer gelesenen E-Mail und lag außerhalb der 20 sichtbaren Zeilen. Die aktuellen Filter schlossen die Nachricht aus. Ein Klick auf die Quelle öffnete einen separaten Nachrichtentab. Der Linter für das Store-Paket meldete 0 zu behebende und 59 geprüfte Kompatibilitätswarnungen.
+
+**Stand von Meilenstein 2.** Die Übersicht fragt vor der Übertragung der aktuellen Frage und höchstens fünf geprüfter Auszüge an den ausgewählten Anbieter nach Zustimmung. Quellenkarten bieten Vorschau, Öffnen, Zusammenfassung, Antwortvorschlag und Einzelmail-Chat. Rückfragen verwenden die Quellen der vorherigen Antwort im selben Suchbereich. Die lokale Suche und der Antwortablauf bestanden den Test in Thunderbird 153.8.0 mit einem simulierten Anbieter auf dem lokalen Rechner in der Local-AI-Vorschau. Die Store-Vorschau blockierte denselben HTTP-Anbieter und behielt die lokalen Treffer. Alle 268 automatisierten Tests bestanden. Der Store-Linter meldete 0 zu behebende und 60 geprüfte Kompatibilitätswarnungen, darunter einen zusätzlichen Aufruf von `messages.get` zur Prüfung der Nachrichtenidentität. Die visuelle Abnahme und Meilenstein 3 sind noch offen.
 
 ## Bedienung
 
