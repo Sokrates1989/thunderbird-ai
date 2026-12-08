@@ -26,7 +26,7 @@
       "messages.archive is not supported": 1,
       "messages.continueList is not supported": 3,
       "messages.delete is not supported": 1,
-      "messages.get is not supported": 8,
+      "messages.get is not supported": 6,
       "messages.getAttachmentFile is not supported": 1,
       "messages.getFull is not supported": 3,
       "messages.listAttachments is not supported": 1,

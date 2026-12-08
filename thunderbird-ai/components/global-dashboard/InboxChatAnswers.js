@@ -120,10 +120,7 @@ const InboxChatAnswers = class {
                     question: turn.question,
                     previousQuestion: turn.previousQuestion,
                     sources: turn.evidence.map(hit => ({
-                        id: hit.id,
-                        accountId: hit.accountId,
-                        folderId: hit.message.folder.id,
-                        identity: MessageService.messageIdentity(hit.message, hit.accountId),
+                        ...MessageService.messageReference(hit.message, hit.accountId),
                         excerpt: hit.excerpt || ''
                     }))
                 }

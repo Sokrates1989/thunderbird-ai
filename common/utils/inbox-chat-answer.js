@@ -139,9 +139,8 @@ const InboxChatAnswer = {
     /** Bound mailbox reads even if Thunderbird cannot load one of the selected messages. */
     async readHeader(source, signal) {
         signal.throwIfAborted();
-        const header = await this.mailRead(() => browser.messages.get(source.id), signal);
-        if (!header || header.folder?.accountId !== source.accountId || header.folder?.id !== source.folderId
-            || MessageService.messageIdentity(header, source.accountId) !== source.identity) {
+        const header = await this.mailRead(() => MessageService.resolveMessageReference(source), signal);
+        if (!header) {
             throw this.failure('staleEvidence');
         }
         return header;

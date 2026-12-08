@@ -268,6 +268,30 @@ const MessageService = {
         );
     },
 
+    /** Capture the live message ID together with the account, folder and stable identity. */
+    messageReference(message, accountId) {
+        return {
+            id: message.id,
+            accountId,
+            folderId: message.folder?.id,
+            identity: this.messageIdentity(message, accountId)
+        };
+    },
+
+    /** Match a candidate header to the referenced message in the same mailbox location. */
+    matchesMessageReference(header, reference) {
+        return Boolean(header && header.id === reference.id && reference.folderId
+            && header.folder?.accountId === reference.accountId
+            && header.folder?.id === reference.folderId
+            && this.messageIdentity(header, reference.accountId) === reference.identity);
+    },
+
+    /** Read a fresh Thunderbird header and reject moved, deleted or mismatched sources. */
+    async resolveMessageReference(reference) {
+        const header = await browser.messages.get(reference.id);
+        return this.matchesMessageReference(header, reference) ? header : null;
+    },
+
     /** Build a restart-stable identity without retaining a Thunderbird numeric ID. */
     messageIdentity(message, accountIdOverride = '') {
         const accountId = String(accountIdOverride || message?.accountId || '');

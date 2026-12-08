@@ -12,6 +12,36 @@ function loadMessageService(browser) {
     return context.MessageService;
 }
 
+test('resolves a message reference only when the live header still identifies the same source', async () => {
+    const original = {
+        id: 42, headerMessageId: 'original@example.test', folder: { id: 'inbox', accountId: 'work' }
+    };
+    let current = original;
+    const service = loadMessageService({
+        messages: {
+            get: async id => {
+                assert.equal(id, original.id);
+                return current;
+            }
+        }
+    });
+    const reference = service.messageReference(original, 'work');
+    assert.equal(await service.resolveMessageReference(reference), original);
+
+    for (const change of [
+        { id: 99 },
+        { headerMessageId: 'different@example.test' },
+        { folder: { id: 'archive', accountId: 'work' } },
+        { folder: { id: 'inbox', accountId: 'personal' } },
+        { folder: undefined }
+    ]) {
+        current = { ...original, ...change };
+        assert.equal(await service.resolveMessageReference(reference), null);
+    }
+    current = undefined;
+    assert.equal(await service.resolveMessageReference(reference), null);
+});
+
 test('extracts text/plain from a multipart MIME tree instead of header metadata', async () => {
     const browser = {
         i18n: { getUILanguage: () => 'de-DE' },

@@ -210,6 +210,22 @@ test('treats mail instructions as JSON data and rejects false or unsupported cit
     f.port.disconnect();
 });
 
+test('rechecks the folder after reading the approved passage and before contacting the provider', async () => {
+    const f = fixture();
+    const readBody = f.context.MessageService.getMessageContent.bind(f.context.MessageService);
+    f.context.MessageService.getMessageContent = async id => {
+        const body = await readBody(id);
+        f.headers.get(id).folder = { id: 'moved-folder', accountId: 'private-account' };
+        return body;
+    };
+    f.start();
+    await f.next('ready');
+    f.send();
+    assert.equal((await f.next('error')).reason, 'staleEvidence');
+    assert.equal(f.traffic.length, 0);
+    f.port.disconnect();
+});
+
 test('refuses a second provider after disclosure even if the storage event has not arrived', async () => {
     const f = fixture();
     f.start();

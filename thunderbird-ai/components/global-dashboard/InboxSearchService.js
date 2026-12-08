@@ -158,11 +158,10 @@ const InboxSearchService = {
         try {
             const body = await GlobalMailService.mailApiCall(
                 async () => {
-                    const current = await browser.messages.get(message.id);
+                    const reference = MessageService.messageReference(message, account.accountId);
+                    const current = await MessageService.resolveMessageReference(reference);
                     signal.throwIfAborted();
-                    return this.isCurrent(current, message, account.accountId)
-                        ? MessageService.getMessageContent(message.id)
-                        : '';
+                    return current ? MessageService.getMessageContent(message.id) : '';
                 },
                 'inbox-search-body'
             );
@@ -237,13 +236,6 @@ const InboxSearchService = {
         }
     },
 
-    /** Verify a runtime ID still points to the same message in the same folder and account. */
-    isCurrent(current, expected, accountId) {
-        return Boolean(current && current.folder?.id === expected.folder?.id
-            && current.folder?.accountId === accountId
-            && MessageService.messageIdentity(current, accountId) === MessageService.messageIdentity(expected, accountId));
-    },
-
     /** Open a verified search result as a user-initiated Thunderbird action. */
     async open(hit) {
         if (!await this.current(hit)) {
@@ -255,10 +247,11 @@ const InboxSearchService = {
 
     /** Resolve the exact, still-valid target of a locally generated search card. */
     async current(hit) {
-        const current = await GlobalMailService.mailApiCall(
-            () => browser.messages.get(hit.id), 'inbox-search-source'
+        const reference = MessageService.messageReference(hit.message, hit.accountId);
+        return GlobalMailService.mailApiCall(
+            () => MessageService.resolveMessageReference(reference),
+            'inbox-search-source'
         );
-        return this.isCurrent(current, hit.message, hit.accountId) ? current : null;
     },
 
     /** Bound a user-requested local preview without including it in provider data. */
@@ -277,7 +270,9 @@ const InboxSearchService = {
         const { messages, failedAccounts } = await this.candidates(options);
         options.signal.throwIfAborted();
         const eligible = new Map(messages.map(({ message }) => [message.id, message]));
-        const results = hits.filter(hit => this.isCurrent(eligible.get(hit.id), hit.message, hit.accountId));
+        const results = hits.filter(hit => MessageService.matchesMessageReference(
+            eligible.get(hit.id), MessageService.messageReference(hit.message, hit.accountId)
+        ));
         return {
             total: hits.length, checked: hits.length, unavailable: hits.length - results.length,
             failedAccounts, matches: results.length, results, stopped: false

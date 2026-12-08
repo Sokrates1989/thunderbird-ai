@@ -3,7 +3,7 @@
 > [Deutsche Version](atn-submission.de.md)
 
 This document contains copy-ready listing and reviewer information for the
-current submission of AI Mail Assistant for Thunderbird 3.13.1. Keep the
+current submission of AI Mail Assistant for Thunderbird 3.13.2. Keep the
 listing synchronized with `PRIVACY.md` whenever providers or data categories
 change.
 
@@ -17,7 +17,7 @@ Official references:
 
 - Name: `AI Mail Assistant for Thunderbird`
 - Extension ID: `thunderbird-ai@felicitas-wisdom.com`
-- Version: `3.13.1`
+- Version: `3.13.2`
 - Minimum Thunderbird: `128.0`
 - Recommended primary category: `Message and News Reading`
 - Recommended secondary category, if available: `Message Composition`
@@ -133,15 +133,15 @@ advertised platform.
    macOS installers are outside the ATN submission and must not be uploaded.
 3. Sign in to the Thunderbird Add-ons Developer Hub, open **My Add-ons → AI Mail
    Assistant → Upload New Version**, and upload
-   `artifacts/thunderbird-ai-3.13.1.xpi`.
-4. Add the copy-ready 3.13.1 version notes below. Existing listing identity,
+   `artifacts/thunderbird-ai-3.13.2.xpi`.
+4. Add the copy-ready 3.13.2 version notes below. Existing listing identity,
    categories, license, screenshots, and privacy text need changes only when the
    corresponding product behavior or disclosure changed.
 5. Review the synthetic-data screenshots and replace only outdated views. Never
    expose account addresses, message content, or provider credentials.
 6. Answer **Yes** to the source-code question because the build flattens two
    source trees into the XPI. Attach
-   `artifacts/thunderbird-ai-3.13.1-atn-source.zip` and the build instructions
+   `artifacts/thunderbird-ai-3.13.2-atn-source.zip` and the build instructions
    from `ATN_SOURCE_BUILD.md`; the source itself remains readable and contains
    no minified or bundled third-party code.
 7. Put the functional test notes below and a temporary low-limit reviewer API
@@ -152,12 +152,12 @@ advertised platform.
 9. After approval, install once from the public listing in a clean profile,
    verify update identity and core actions, then revoke the temporary key.
 
-## Version 3.13.1 notes
+## Version 3.13.2 notes
 
-The dashboard's technical delete diagnostic starts collapsed after a clean
-success. It opens automatically when Thunderbird reports an error or the
-dashboard finds that some selected messages remain. Reviewers can test the
-success path by deleting two synthetic messages together.
+Inbox Chat now shares one message identity check across local search, source
+actions and approved AI requests. It verifies the current Thunderbird message,
+account and folder before using a source. The local package check reports two
+fewer Thunderbird API warnings.
 
 The store build uses direct HTTPS for custom AI endpoints and rejects redirects.
 The source also supports an explicitly selected self-distributed `-local-ai`
@@ -189,9 +189,9 @@ store manifest and store builder omit this permission.
 
 ## Validator warning classification
 
-The pinned local linter reports 60 reviewed compatibility warnings for this
+The pinned local linter reports 58 reviewed compatibility warnings for this
 build, including seven `MANIFEST_PERMISSIONS` warnings for Thunderbird-only
-permissions and 53 `UNSUPPORTED_API` warnings for Thunderbird MailExtension
+permissions and 51 `UNSUPPORTED_API` warnings for Thunderbird MailExtension
 APIs. These calls and permissions provide the documented mail, account,
 compose, folder, message-display, and external-browser behavior; removing or
 hiding them would break functionality or make the source harder to review.
@@ -200,6 +200,12 @@ same-message check before the expanded-tab return action opens an overlay.
 Both the [message display API](https://webextension-api.thunderbird.net/en/esr-mv2/messageDisplay.html)
 and [message-toolbar action API](https://webextension-api.thunderbird.net/en/esr-mv2/messageDisplayAction.html)
 are documented Thunderbird MailExtension interfaces.
+
+The uploaded 3.13.1 package reported 60 compatibility warnings. Its three
+new warnings compared with the earlier baseline all came from
+`messages.get` in Inbox Chat. Version 3.13.2 keeps a direct call in the
+shared source verifier. The existing permission and mail data boundaries
+are preserved. See the [Thunderbird messages API](https://webextension-api.thunderbird.net/en/mv3/messages.html).
 
 Before uploading an XPI, run the pinned local guard from the repository root:
 
@@ -212,12 +218,12 @@ errors, notices, unsafe-code findings, unreviewed warnings, changed warning
 counts, or mismatched package identity. The generic local Firefox linter emits
 one additional Firefox-only `MISSING_DATA_COLLECTION_PERMISSIONS` warning that
 the Thunderbird Add-ons report does not currently include; the guard reports
-that warning separately from the 60 reviewed compatibility findings.
+that warning separately from the 58 reviewed compatibility findings.
 
 ## Reviewer notes
 
-1. Upload `artifacts/thunderbird-ai-3.13.1.xpi` as the listed extension update.
-2. Attach `artifacts/thunderbird-ai-3.13.1-atn-source.zip` as source code.
+1. Upload `artifacts/thunderbird-ai-3.13.2.xpi` as the listed extension update.
+2. Attach `artifacts/thunderbird-ai-3.13.2-atn-source.zip` as source code.
 3. The source archive contains `ATN_SOURCE_BUILD.md` with a no-network XPI build.
 4. Test on Thunderbird 128 or newer with a synthetic email account and synthetic
    messages only.

@@ -114,7 +114,7 @@ const coverage = { total: 220, checked: 220, matches: 1, unavailable: 0, failedA
 const verifiableHit = {
     ...oneHit,
     accountId: 'work',
-    message: { folder: { id: 'inbox', accountId: 'work' }, headerMessageId: 'fixture@example.test' }
+    message: { id: oneHit.id, folder: { id: 'inbox', accountId: 'work' }, headerMessageId: 'fixture@example.test' }
 };
 const withEvidence = { ...coverage, results: [verifiableHit] };
 

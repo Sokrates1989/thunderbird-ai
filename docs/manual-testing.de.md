@@ -288,7 +288,7 @@ entsteht.
     verschwinden, sobald eine vollständige Leiste sichtbar oder die Auswahl leer
     ist; während einer laufenden Aktion bleibt er sichtbar, aber deaktiviert.
 
-Das Einzelmail-Popup muss Version 3.13.1 anzeigen. Das Dashboard verwendet den
+Das Einzelmail-Popup muss Version 3.13.2 anzeigen. Das Dashboard verwendet den
 Ungelesen-Status als Standard-Kandidatenfilter; **Gelesene Nachrichten
 einbeziehen** erweitert den Bestand nur für die aktuelle Thunderbird-Sitzung.
 Analysen außerhalb des Dashboards erzeugen nicht automatisch einen

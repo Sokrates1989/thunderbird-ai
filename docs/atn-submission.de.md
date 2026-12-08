@@ -3,7 +3,7 @@
 > [English version](atn-submission.md)
 
 Dieses Dokument enthält direkt verwendbare Listing- und Reviewer-Informationen
-für die aktuelle Einreichung von AI Mail Assistant for Thunderbird 3.13.1. Bei
+für die aktuelle Einreichung von AI Mail Assistant for Thunderbird 3.13.2. Bei
 Änderungen an Anbietern oder Datenkategorien muss es mit
 `PRIVACY.de.md` synchron bleiben.
 
@@ -17,7 +17,7 @@ Offizielle Referenzen:
 
 - Name: `AI Mail Assistant for Thunderbird`
 - Erweiterungs-ID: `thunderbird-ai@felicitas-wisdom.com`
-- Version: `3.13.1`
+- Version: `3.13.2`
 - Minimales Thunderbird: `128.0`
 - Empfohlene Hauptkategorie: `Message and News Reading`
 - Empfohlene Nebenkategorie, falls verfügbar: `Message Composition`
@@ -119,15 +119,15 @@ Wegwerf-Thunderbird-Profil auf jeder beworbenen Plattform erfolgen.
    hochgeladen werden.
 3. Im Thunderbird-Add-ons-Entwicklerbereich **Meine Add-ons → AI Mail Assistant
    → Neue Version hochladen** öffnen und
-   `artifacts/thunderbird-ai-3.13.1.xpi` hochladen.
-4. Die unten vorbereiteten Versionshinweise für 3.13.1 eintragen. Vorhandene
+   `artifacts/thunderbird-ai-3.13.2.xpi` hochladen.
+4. Die unten vorbereiteten Versionshinweise für 3.13.2 eintragen. Vorhandene
    Listing-Identität, Kategorien, Lizenz, Screenshots und Datenschutzerklärung
    müssen nur geändert werden, wenn sich das jeweilige Verhalten oder die
    Offenlegung geändert hat.
 5. Screenshots mit synthetischen Daten prüfen und nur veraltete Ansichten
    ersetzen. Keine Kontoadressen, Nachrichteninhalte oder Zugangsdaten zeigen.
 6. Die Quellcode-Frage mit **Ja** beantworten, weil der Build zwei Quellbäume im
-   XPI-Stamm zusammenführt. `artifacts/thunderbird-ai-3.13.1-atn-source.zip` und
+   XPI-Stamm zusammenführt. `artifacts/thunderbird-ai-3.13.2-atn-source.zip` und
    die Build-Anleitung aus `ATN_SOURCE_BUILD.de.md` anhängen; der Quellcode
    bleibt lesbar und enthält keinen minifizierten oder gebündelten Drittcode.
 7. Die folgenden Funktionstests und einen temporären, niedrig limitierten
@@ -141,13 +141,12 @@ Wegwerf-Thunderbird-Profil auf jeder beworbenen Plattform erfolgen.
    installieren, Update-Identität und Kernaktionen prüfen und den temporären
    Schlüssel widerrufen.
 
-## Versionshinweise 3.13.1
+## Versionshinweise 3.13.2
 
-Nach einem erfolgreichen Löschvorgang ohne Fehler bleibt die technische
-Löschdiagnose eingeklappt. Sie öffnet sich automatisch, wenn Thunderbird einen
-Fehler meldet oder ausgewählte Nachrichten in der Übersicht verbleiben. Den
-Erfolgsfall können Reviewer prüfen, indem sie zwei synthetische Nachrichten
-gemeinsam löschen.
+Der Posteingangs-Chat verwendet dieselbe Prüfung der Nachrichtenidentität
+bei der lokalen Suche, bei Quellenaktionen und vor bestätigten AI-Anfragen.
+Vor der Verwendung einer Quelle prüft er die aktuelle Thunderbird-Nachricht,
+das Konto und den Ordner. Die lokale Paketprüfung meldet zwei Warnungen weniger.
 
 Der Store-Build verwendet für individuelle AI-Endpunkte direkte HTTPS-URLs und
 weist Umleitungen ab. Der Quellcode unterstützt außerdem einen ausdrücklich
@@ -180,9 +179,9 @@ Manifest enthalten diese Berechtigung nicht.
 
 ## Einordnung der Validator-Warnungen
 
-Der fest versionierte lokale Linter meldet für diesen Build 60 geprüfte
+Der fest versionierte lokale Linter meldet für diesen Build 58 geprüfte
 Kompatibilitätswarnungen, darunter sieben `MANIFEST_PERMISSIONS`-Warnungen für
-reine Thunderbird-Berechtigungen und 53 `UNSUPPORTED_API`-Warnungen für
+reine Thunderbird-Berechtigungen und 51 `UNSUPPORTED_API`-Warnungen für
 Thunderbird-MailExtension-APIs. Diese Aufrufe und Berechtigungen stellen die
 dokumentierten Mail-, Konto-, Verfassen-, Ordner-, Nachrichtenanzeige- und
 Browserfunktionen bereit. Sie zu entfernen oder vor der statischen Analyse zu
@@ -193,6 +192,12 @@ erweiterten Tab ein Overlay öffnet.
 Sowohl die [Nachrichtenanzeige-API](https://webextension-api.thunderbird.net/en/esr-mv2/messageDisplay.html)
 als auch die [Nachrichten-Symbolleisten-API](https://webextension-api.thunderbird.net/en/esr-mv2/messageDisplayAction.html)
 sind dokumentierte Thunderbird-MailExtension-Schnittstellen.
+
+Das hochgeladene Paket 3.13.1 meldete 60 Kompatibilitätswarnungen. Alle drei
+neuen Warnungen gegenüber dem früheren Stand betrafen `messages.get` im
+Posteingangs-Chat. Version 3.13.2 behält einen direkten Aufruf in der
+gemeinsamen Quellenprüfung. Berechtigungen und Mail-Datengrenzen bleiben
+erhalten. Siehe die [Thunderbird-Nachrichten-API](https://webextension-api.thunderbird.net/en/mv3/messages.html).
 
 Vor jedem XPI-Upload im Repository-Stamm den fest versionierten lokalen Wächter
 ausführen:
@@ -207,12 +212,12 @@ Warnungsanzahlen oder eine abweichende Paketidentität führen zum Fehlschlag. D
 allgemeine lokale Firefox-Linter meldet zusätzlich genau eine Firefox-spezifische
 Warnung `MISSING_DATA_COLLECTION_PERMISSIONS`, die im aktuellen
 Thunderbird-Add-ons-Bericht nicht enthalten ist. Der Wächter weist sie getrennt
-getrennt von den 60 geprüften Kompatibilitätsfunden aus.
+getrennt von den 58 geprüften Kompatibilitätsfunden aus.
 
 ## Reviewer-Hinweise
 
-1. `artifacts/thunderbird-ai-3.13.1.xpi` als Update der gelisteten Erweiterung hochladen.
-2. `artifacts/thunderbird-ai-3.13.1-atn-source.zip` als Quellcode anhängen.
+1. `artifacts/thunderbird-ai-3.13.2.xpi` als Update der gelisteten Erweiterung hochladen.
+2. `artifacts/thunderbird-ai-3.13.2-atn-source.zip` als Quellcode anhängen.
 3. Das Quellarchiv enthält `ATN_SOURCE_BUILD.de.md` mit einem netzwerkfreien
    XPI-Build.
 4. Thunderbird 128 oder neuer mit synthetischem Konto und Nachrichten verwenden.

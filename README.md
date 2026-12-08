@@ -59,6 +59,12 @@ Each preview links to the original-resolution image.
   </tr>
 </table>
 
+## Release 3.13.2 scope
+
+Inbox Chat shares one source identity check across search, message actions and
+AI answers. This removes two duplicate Thunderbird compatibility warnings
+from the local package check.
+
 ## Release 3.13.1 scope
 
 The dashboard opens the technical delete diagnostic automatically when a
